@@ -151,6 +151,41 @@ bundle. Development-key installs follow development drafts. Reopen the agent aft
 and verify the applied config. Register tools in app code, not config.
 Choose a model using [Models](https://docs.croche.ai/models.md).
 
+## Production verification (App Attest)
+
+A release install proves it is your app with Apple App Attest when it first registers with
+Croche Cloud. The SDK does this itself; there is no attestation code to write.
+
+1. In Xcode, add the **App Attest** capability to the app target. It adds the
+   `com.apple.developer.devicecheck.appattest-environment` entitlement with the value
+   `development`. The app needs an App ID registered in your Apple developer account.
+2. In Studio, open **Manage → App verification**, choose **Configure iOS**, tick
+   **iOS: App Attest**, then fill in:
+   - **Team ID**: the 10-character App ID prefix from your Apple developer account.
+   - **Bundle ID**: the app's `CFBundleIdentifier`.
+   - **Accept the App Attest development environment**: on only for builds run from Xcode.
+     TestFlight and App Store builds always use the production environment, whatever the
+     entitlement says, so leave it off for them.
+3. Save with **Save attestation settings**.
+
+What to expect:
+- App Attest needs a real iPhone or iPad on iOS 14 or later. A simulator or a Mac cannot attest.
+  Such an install registers as `unverified` while the project allows unverified installs, and is
+  refused with `attestation_required` once you choose **Require platform proof**. On the device,
+  `lastAttestation` reads `attestation_unavailable`.
+- Attest from the app itself, not from an app extension.
+- `croche.verification()` reads `attested`, with `lastAttestation` `nil`, after an install
+  registers with an accepted proof.
+- `attestation_failed` means App Attest returned an error on the device; the detail carries
+  Apple's error. A proof Cloud rejects (wrong Team ID or Bundle ID, or
+  a development build while the development environment is not accepted) reads `unverified`;
+  Studio lists the reason under **Recent iOS proof failures** on **Manage → App verification**.
+  Once you choose **Require platform proof**, a rejected proof is refused with
+  `attestation_rejected`, and a proof the project has no iOS settings to check is refused with
+  `attestation_unverifiable`. Development-key and server-key installs are not affected.
+- An install attests only when it registers. One that registered without proof stays
+  `unverified` until its app data is erased.
+
 ## Verify before shipping
 
 - Verify the resolved CrocheRuntime version, build Debug and run on the
@@ -159,5 +194,6 @@ Choose a model using [Models](https://docs.croche.ai/models.md).
   with the development filter. Never paste credentials or private app data into the report.
 - Inspect a clean Release archive without printing secrets: no development key in the binary/plist,
   no private `.xcconfig`/`.env` bundled, no CLI credential. Git-ignore alone is not enough.
-- Production uses the app's verification setup under **Settings → App verification**, not a
-  shipped development key. A simulator run does not prove real-device production verification.
+- Production uses [App Attest](#production-verification-app-attest), set up under
+  **Manage → App verification**, not a shipped development key. A simulator run does not prove
+  real-device production verification.

@@ -62,4 +62,4 @@ rewrite an existing native app into a different stack unasked.
 Build and run on the selected simulator/emulator/backend; note its SDK version and OS.
 Check one completed reply and persistence, and inspect a release bundle/config to ensure it
 does not contain development or CLI credentials. Production app verification is configured
-by the user at **Settings → App verification**; a simulator check does not verify a device release.
+by the user at **Manage → App verification**; a simulator check does not verify a device release.

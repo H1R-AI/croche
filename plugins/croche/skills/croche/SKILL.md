@@ -253,7 +253,7 @@ yourself through the CLI, an API call, or the user's browser session.
 | Account keys | Use this key to sign in to the CLI and tools with your Croche account. It lets you manage projects and view usage. Keep it out of app and server code. | Create account key · Revoke |
 | Project key (public) | Put this key in your app. It identifies which project the app belongs to, so it’s safe to include. | Rotate project key (old-format keys only) |
 | Server keys | This secret key is for your backend server only. Usage is charged to your Runtime Credit balance. Keep it out of your app and don’t share it externally. | Issue server key · Revoke |
-| Development keys | Use this key for development, testing, and internal team tools. Usage comes out of your Croche subscription allowance. There’s a limit to how many devices you can register. Keep it out of apps you ship to users. | Issue development key · Revoke |
+| Development keys | Use this key for development, testing, and internal team tools. Usage comes out of your Croche subscription allowance. Each project’s development keys serve up to 100 active users. Keep it out of apps you ship to users. | Issue development key · Revoke |
 
 **CLI workflow:** check the installed CLI's `croche development-keys --help` before use. If unavailable, report the release blocker; do not improvise a secret-
 printing command or make the user paste another key. The command writes **`CROCHE_DEVELOPMENT_KEY`**

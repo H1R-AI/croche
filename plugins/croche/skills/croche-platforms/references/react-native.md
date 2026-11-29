@@ -54,3 +54,9 @@ Do not launch Release against Cloud to prove stripping; inspect the artifact ins
 
 Pass the app user's BCP-47 locale explicitly and verify locale behavior on the target RN runtime. Use the core skill's messages/tools references for the shared project/agent surface.
 Test a simulator or emulator first; real-device release verification is a separate step.
+
+For release verification, set up App Attest and Play Integrity as in the
+[iOS](ios.md#production-verification-app-attest) and
+[Android](android.md#production-verification-play-integrity) guides, and pass
+`cloudProjectNumber` to `Croche.open` and `registerBackground`. iOS ignores it, so one value
+serves both platforms.

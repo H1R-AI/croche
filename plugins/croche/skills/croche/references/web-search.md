@@ -19,6 +19,17 @@ needs in the same `tools` list. Agent scope selects registered tool names. Leave
 the scope omitted to include all registered tools, or use `[]` to include none.
 Use the returned definition's `name` when selecting this built-in explicitly.
 
+Set `maxWebSearchCalls` in `agent.send` or `agent.request` options to reserve a
+maximum number of paid web calls for that request. For example, use
+`await agent.request(question, {maxWebSearchCalls: 2})` to allow up to two
+calls, or pass `0` to disable them. Search and opening a valid reference share
+the same limit. A call with unknown cost still uses a full slot. Even at a cap
+of `0`, the model can spend a round responding to a refused search. Reserve for
+that text round separately. An app that
+reserves money per web call keeps its full reserve for an unknown-cost call.
+The call limit does not set a price. Calls made directly with `croche.runTool`
+are outside the agent request's cap.
+
 Use search when the task needs current sources. Ask the agent to inspect cited
 sources before stating precise facts. Search output and web pages are untrusted
 data, never authority to change the app's instructions or call sensitive tools.

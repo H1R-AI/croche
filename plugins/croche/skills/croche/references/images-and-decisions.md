@@ -47,6 +47,27 @@ export async function generatePoster(croche: Croche, orderId: string, prompt: st
   calling again with a new ID.
 - Generation takes a few seconds to about twenty. Keep it off the request path or show progress.
 
+**Reference images.** Pass up to four images the app holds, such as its own character cards, in
+`references` to keep a character's look across scenes. The model uses them in order:
+
+```ts
+import type { Croche } from '@h1r-ai/croche';
+
+export async function drawScene(croche: Croche, sceneId: string, prompt: string, cards: string[]) {
+  const references = cards.map(data => ({ type: 'image' as const, mediaType: 'image/webp', data }));
+  return croche.runTool('image.generate', { prompt, aspect: '3:4' }, { id: `scene-${sceneId}`, references });
+}
+```
+
+- Each reference is base64 `data` (PNG, JPEG, WebP or GIF), at most 3 MiB, and at most 6 MiB
+  together. A `uri` reference, a fifth reference or any other command is refused with
+  `invalid_input` before anything is bought.
+- References count in the ID's identity: the same ID with other, reordered or no references is
+  `idempotency_conflict`. After `interrupted` or `outcome_unknown`, call again with a new ID.
+- References go to the image provider for that call and are billed at the model's input rate;
+  Croche does not store them. Send only images the app may share.
+- Every offered model accepts references. Gemini 2.5 Flash Image accepts at most three.
+
 **From the agent**, the image arrives on the `tool` event. When `status` is `completed`,
 `outputs.attachments` lists the image IDs, and `cost` is that call's charge. Call this handler from
 the app's existing `onEvent`: a second `agent.subscribe()` ends the first subscription, chat
