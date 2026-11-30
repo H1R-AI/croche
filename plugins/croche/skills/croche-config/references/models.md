@@ -57,6 +57,104 @@ Do not infer input support from a different model's tuning row.
 - `z-ai/glm-5.3` — no image input
 - `z-ai/glm-5.3-flash` — reads images
 
+## Image models and reference images
+
+`croche.runTool('image.generate', args, {id, references})` takes 1 to 4 reference images, at
+most 3 MiB each and 6 MiB together. A model that takes fewer is refused before anything is
+bought, with `invalid_input`. Each model's limit and guide below come from the `tool_models`
+rows and the `guides` section of Croche's models data, where each line also names its source.
+Every guide line is marked stated (the provider or tool documentation says it), measured (a
+Croche receipt shows it) or inferred.
+
+### `google/gemini-3.1-flash-image`
+
+- Reference images: the provider takes 14; Croche sends at most 4.
+- Keeps up to 4 characters consistent and up to 10 object images in one request. (stated)
+- Reference images are billed as prompt tokens; one reference measured about $0.00056. (measured)
+- Give each character its own reference image with one person in it: a full-length view and a large face close-up, on a plain light background, lit evenly from the front. (inferred)
+- Keep the face large in the reference: a face filling less than about 20% of the frame gives the model little detail to anchor to. (inferred)
+- Name each reference by its order and role in the prompt, for example 'the man in image 1' or 'the style of image 4', and say what to ignore in it. (inferred)
+- With a face reference attached, describe the action, place and clothes rather than the face; written facial features compete with the image. (inferred)
+
+### `google/gemini-3.1-flash-lite-image`
+
+- Reference images: the provider takes 14; Croche sends at most 4.
+- Not optimized for multiple reference inputs; prefer Gemini 3.1 Flash Image when references matter. (stated)
+- Give each character its own reference image with one person in it: a full-length view and a large face close-up, on a plain light background, lit evenly from the front. (inferred)
+- Keep the face large in the reference: a face filling less than about 20% of the frame gives the model little detail to anchor to. (inferred)
+- Name each reference by its order and role in the prompt, for example 'the man in image 1' or 'the style of image 4', and say what to ignore in it. (inferred)
+- With a face reference attached, describe the action, place and clothes rather than the face; written facial features compete with the image. (inferred)
+
+### `openai/gpt-5.4-image-2` (withdrawn)
+
+- Reference images: the provider takes 16; Croche sends at most 4.
+- Give each character its own reference image with one person in it: a full-length view and a large face close-up, on a plain light background, lit evenly from the front. (inferred)
+- Keep the face large in the reference: a face filling less than about 20% of the frame gives the model little detail to anchor to. (inferred)
+- Name each reference by its order and role in the prompt, for example 'the man in image 1' or 'the style of image 4', and say what to ignore in it. (inferred)
+- With a face reference attached, describe the action, place and clothes rather than the face; written facial features compete with the image. (inferred)
+
+### `google/gemini-nano-banana-2.1`
+
+- Reference images: the provider takes 14; Croche sends at most 4.
+- Keeps up to 4 characters consistent and up to 10 object images in one request. (stated)
+- Give each character its own reference image with one person in it: a full-length view and a large face close-up, on a plain light background, lit evenly from the front. (inferred)
+- Keep the face large in the reference: a face filling less than about 20% of the frame gives the model little detail to anchor to. (inferred)
+- Name each reference by its order and role in the prompt, for example 'the man in image 1' or 'the style of image 4', and say what to ignore in it. (inferred)
+- With a face reference attached, describe the action, place and clothes rather than the face; written facial features compete with the image. (inferred)
+
+### `bytedance-seed/seedream-5-0-flash`
+
+- Reference images: the provider takes 14; Croche sends at most 4.
+- Reference images are not billed ($0 per input image). (stated)
+- Give each character its own reference image with one person in it: a full-length view and a large face close-up, on a plain light background, lit evenly from the front. (inferred)
+- Keep the face large in the reference: a face filling less than about 20% of the frame gives the model little detail to anchor to. (inferred)
+- Name each reference by its order and role in the prompt, for example 'the man in image 1' or 'the style of image 4', and say what to ignore in it. (inferred)
+- With a face reference attached, describe the action, place and clothes rather than the face; written facial features compete with the image. (inferred)
+
+### `google/gemini-2.5-flash-image`
+
+- Reference images: the provider takes 3; Croche sends at most 3.
+- Accepts at most 3 reference images; a 4th makes the gateway refuse the whole call before any provider runs it, at no cost. (measured)
+- Give each character its own reference image with one person in it: a full-length view and a large face close-up, on a plain light background, lit evenly from the front. (inferred)
+- Keep the face large in the reference: a face filling less than about 20% of the frame gives the model little detail to anchor to. (inferred)
+- Name each reference by its order and role in the prompt, for example 'the man in image 1' or 'the style of image 4', and say what to ignore in it. (inferred)
+- With a face reference attached, describe the action, place and clothes rather than the face; written facial features compete with the image. (inferred)
+
+### `bytedance-seed/seedream-5-5`
+
+- Reference images: the provider takes 10; Croche sends at most 4.
+- Each reference image is billed $0.008 on top of the output image. (stated)
+- Give each character its own reference image with one person in it: a full-length view and a large face close-up, on a plain light background, lit evenly from the front. (inferred)
+- Keep the face large in the reference: a face filling less than about 20% of the frame gives the model little detail to anchor to. (inferred)
+- Name each reference by its order and role in the prompt, for example 'the man in image 1' or 'the style of image 4', and say what to ignore in it. (inferred)
+- With a face reference attached, describe the action, place and clothes rather than the face; written facial features compete with the image. (inferred)
+
+### `google/gemini-3-pro-image`
+
+- Reference images: the provider takes 14; Croche sends at most 4.
+- Keeps up to 5 characters consistent, with up to 6 object images and up to 3 style references in one request. (stated)
+- Give each character its own reference image with one person in it: a full-length view and a large face close-up, on a plain light background, lit evenly from the front. (inferred)
+- Keep the face large in the reference: a face filling less than about 20% of the frame gives the model little detail to anchor to. (inferred)
+- Name each reference by its order and role in the prompt, for example 'the man in image 1' or 'the style of image 4', and say what to ignore in it. (inferred)
+- With a face reference attached, describe the action, place and clothes rather than the face; written facial features compete with the image. (inferred)
+
+### `black-forest-labs/flux-3-image-klein`
+
+- Reference images: the provider takes 10; Croche sends at most 4.
+- No input-image price is listed; the output image is priced by resolution tier. (stated)
+- Give each character its own reference image with one person in it: a full-length view and a large face close-up, on a plain light background, lit evenly from the front. (inferred)
+- Keep the face large in the reference: a face filling less than about 20% of the frame gives the model little detail to anchor to. (inferred)
+- Name each reference by its order and role in the prompt, for example 'the man in image 1' or 'the style of image 4', and say what to ignore in it. (inferred)
+- With a face reference attached, describe the action, place and clothes rather than the face; written facial features compete with the image. (inferred)
+
+### `tencent/hy-image-v3.5-preview`
+
+- Reference images: the provider takes 20; Croche sends at most 4.
+- Give each character its own reference image with one person in it: a full-length view and a large face close-up, on a plain light background, lit evenly from the front. (inferred)
+- Keep the face large in the reference: a face filling less than about 20% of the frame gives the model little detail to anchor to. (inferred)
+- Name each reference by its order and role in the prompt, for example 'the man in image 1' or 'the style of image 4', and say what to ignore in it. (inferred)
+- With a face reference attached, describe the action, place and clothes rather than the face; written facial features compete with the image. (inferred)
+
 Match the tuning data to the SDK version you ship. For configuration and language behavior,
 read [the config skill](../SKILL.md) or the online [Models page](https://docs.croche.ai/models.md).
 The [documentation index](https://docs.croche.ai/llms.txt) lists every public Markdown page.

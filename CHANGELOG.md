@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.7.2
+
+- Generated images can be up to 64 MiB, so a model can sell 2K and 4K sizes whose safe output bound is over 16 MiB. Images an app or tool hands in stay at 16 MiB, and so does the project-settable `maxFileBytes`; a project that sets it caps generated images at that value. A model is never sent an image over 16 MiB: a larger generated image is stored and readable through `croche.attachment()`, and its view reports `image_unsupported` in `turn.viewErrors`. The default per-turn storage limit (`maxTurnBytes`) is 64 MiB, up from 48 MiB. Rolling back to 0.7.0 or 0.7.1 is safe until a store holds, or has reserved space for, a generated image over 16 MiB; after that, 0.7.0 and 0.7.1 fail every attachment operation for that store's owner with `corrupt_store`. While no model offers a size whose output bound is over 16 MiB, 0.7.2 writes no such image.
+- A generated image call now waits up to 180 seconds for the provider, up from 90. Slow image models could exceed 90 seconds: on the development service a Seedream 5.0 Flash call was cut at 90 seconds and ended with `outcome_unknown`. The call's spend hold lasts as long as the call can.
+- Pass `size: 'medium'` to request 2K output on Seedream 5.0 Flash, Seedream 5.5, FLUX Klein and Hy Image. The default remains 1K. Runtimes on 0.7.0 and 0.7.1 can use these sizes after a Croche Cloud check-in.
+- The image model guide lists per-model reference counts and preparation tips. A call with too many references for its model returns `invalid_input` before purchase.
+- Studio Logs shows the requested model when an image provider omits its observed model, and shows the number of web searches. Studio Activity groups those image calls under the requested model.
+
 ## 0.7.1
 
 - Node and serverless apps can pass reference images to `image.generate`: `croche.runTool('image.generate', args, {id, references})`, with up to four images the app holds, such as character cards, to keep a character's look across scenes. Each reference is base64 `data` (PNG, JPEG, WebP or GIF), at most 3 MiB each and 6 MiB together, counted as decoded bytes. A `uri` reference, a fifth reference or references on any other tool are refused with `invalid_input` before anything is bought. References are part of the call's identity, are billed at the model's input rate, and are not stored by Croche. Gemini 2.5 Flash Image accepts at most three. React Native passes references the same way. Swift and Kotlin have no `references` option yet.

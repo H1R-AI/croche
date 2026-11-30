@@ -21,7 +21,7 @@
 invited developers; [request access](https://croche.ai/en#waitlist)
 ([Korean](https://croche.ai/#waitlist)).
 
-This is Croche’s developer home and coding-agent marketplace. Version 0.7.1 supports
+This is Croche’s developer home and coding-agent marketplace. Version 0.7.2 supports
 TypeScript web backends, React Native, native Swift, and Kotlin; this repository contains
 no SDK or Core source.
 
@@ -72,11 +72,11 @@ Project keys** and choose **Rotate project key**. See the [release notes](CHANGE
    Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
    ```
 
-   Native Swift: choose **Up to Next Minor Version** from **0.7.1** in Xcode,
+   Native Swift: choose **Up to Next Minor Version** from **0.7.2** in Xcode,
    or add this dependency in `Package.swift`:
 
    ```swift
-   .package(url: "https://github.com/H1R-AI/croche-swift", .upToNextMinor(from: "0.7.1"))
+   .package(url: "https://github.com/H1R-AI/croche-swift", .upToNextMinor(from: "0.7.2"))
    ```
 
    Native Kotlin: add the Maven repository to the existing
