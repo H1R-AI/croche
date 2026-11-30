@@ -167,6 +167,7 @@ authorization before a paid turn.
 | `user` | Stable app user ID; do not mix different users in one open project |
 | `developmentKey` | The development key, loaded only in Debug; `null` in Release |
 | `language` | User's BCP-47 language; defaults to the device locale when omitted |
+| `cloudProjectNumber` | The Google Cloud project number linked to the app in Play Console; with it, the install attests with Play Integrity |
 
 `language` selects the supported wording in `bundledConfig.project.languages` and
 `agents.<id>.languages`; the authored default must be in the supported set. It does not force
@@ -177,6 +178,54 @@ bundle. Development-key installs follow development drafts. Reopen the agent aft
 and verify the applied config. Register tools in app code, not config.
 Choose a model using [Models](https://docs.croche.ai/models.md).
 
+## Production verification (Play Integrity)
+
+A release install proves it is your app with Play Integrity (classic request) when it first
+registers with Croche Cloud. The SDK makes the request; the app only passes the project number.
+
+1. In Play Console, open **Protected with Play**, choose **Get started** next to
+   **Play Integrity API**, then **Link Cloud project** and pick the Google Cloud project.
+2. Pass that Google Cloud project's number (from the Google Cloud console) to
+   `OpenOptions(cloudProjectNumber = …)`, and the same value to
+   `BackgroundOptions(cloudProjectNumber = …)` for `registerBackground`.
+   Without it the install registers without proof and `lastAttestation` reads
+   `attestation_unsupported`.
+3. Still under **Play Integrity API**, choose **Manage**. Under **Classic requests**, edit
+   **Response encryption** and select **Manage and download my response encryption keys**.
+   Upload your public key and save: Play Console downloads your encrypted keys. Decrypt them to
+   get the base64 decryption key and verification key.
+4. In Studio, open **Manage → App verification**, choose **Configure Android**, tick
+   **Android: Play Integrity**, then fill in:
+   - **Package name**: the app's application ID.
+   - **App signing certificate SHA-256**: from Play Console, App integrity, App signing. Use
+     the app signing certificate, not the upload certificate. One per line.
+   - **Verification key** and **Decryption key**: the two keys from step 3. The decryption key
+     is stored sealed and never shown again.
+5. Save with **Save attestation settings**.
+
+What to expect:
+- Only an install from Google Play on a device that meets device integrity passes. Cloud rejects
+  the verdict of a sideloaded APK or a device that fails integrity; Studio lists the reason under
+  **Recent Android proof failures** on **Manage → App verification**. A device without the Play
+  Store or Play services (most emulators) cannot attest at all: `attestation_unavailable`, which
+  that list does not include.
+- A rejected or missing proof registers as `unverified` while the project allows unverified
+  installs. Once you choose **Require platform proof**, the install is refused:
+  `attestation_required` without a proof, `attestation_rejected` for a proof that failed, and
+  `attestation_unverifiable` for a proof the project has no Android settings to check.
+  Development-key and server-key installs are not affected.
+- If you switch the app to Google-managed response encryption in Play Console, the stored keys
+  stop working and registrations fail.
+- Play allows 10,000 integrity token requests per app per day by default, shared between classic
+  and standard requests. Croche makes one classic request when an install registers, not on
+  every request.
+- `croche.verification()` reads `attested`, with `lastAttestation` `null`, after an install
+  registers with an accepted proof. `attestation_unavailable` means this device cannot attest
+  (no Play Store or Play services, or they are outdated); `attestation_failed` is any other Play
+  error. Play's own error number is in Logcat under the tag `Croche`.
+- An install attests only when it registers. One that registered without proof stays
+  `unverified` until its app data is erased.
+
 ## Verify before shipping
 
 - Verify the resolved `ai.croche:croche-android` version, build Debug and run on the
@@ -185,5 +234,6 @@ Choose a model using [Models](https://docs.croche.ai/models.md).
   with the development filter. Never paste credentials or private app data into the report.
 - Inspect a clean Release APK/AAB without printing secrets: no development key in classes/resources,
   no `local.properties`/`.env` bundled, no CLI credential. Git-ignore alone is not enough.
-- Production uses the app's verification setup under **Settings → App verification**, not a
-  shipped development key. An emulator run does not prove real-device production verification.
+- Production uses [Play Integrity](#production-verification-play-integrity), set up under
+  **Manage → App verification**, not a shipped development key. An emulator run does not prove
+  real-device production verification.

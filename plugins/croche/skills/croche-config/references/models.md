@@ -32,20 +32,26 @@ The IDs below are projected from the SDK's known-model tuning data, not an allow
 model IDs can be used; verify the exact identifier and capabilities with the selected service.
 Do not infer input support from a different model's tuning row.
 
+- `anthropic/claude-haiku-5.5` — reads images
 - `anthropic/claude-opus-5.5` — reads images
 - `anthropic/claude-sonnet-5.5` — reads images
+- `deepseek/deepseek-v4-flash` — no image input
 - `deepseek/deepseek-v4-flash-0731` — no image input
 - `deepseek/deepseek-v4-pro-0813` — no image input
 - `deepseek/deepseek-v4.1-flash` — reads images
+- `deepseek/deepseek-v4.1-flash-1017` — reads images
 - `google/gemini-3.1-pro-preview` — reads images
 - `google/gemini-3.5-flash-lite` — reads images
 - `google/gemini-3.8-flash` — reads images
 - `google/gemma-4-31b-it` — reads images
+- `minimax/minimax-m3.1-flash` — reads images
 - `moonshotai/kimi-k3` — reads images
+- `moonshotai/kimi-k3.1-pro` — reads images
 - `openai/gpt-6-astra` — reads images
 - `openai/gpt-6-luna` — reads images
 - `openai/gpt-6.1-sol` — reads images
 - `qwen/qwen3.7-flash` — reads images
+- `tencent/hy4-flash` — reads images
 - `x-ai/grok-4.7` — reads images
 - `xiaomi/mimo-v2.6-flash` — reads images
 - `z-ai/glm-5.3` — no image input

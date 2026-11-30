@@ -18,7 +18,7 @@ create a second credential for this first-turn check; `croche login` does not po
 
 ## Production: server credential setup
 
-Ask the user to open project **Settings → Keys → Server keys**, create/copy the `csk_` server
+Ask the user to open the project's **Manage → Project keys → Server keys**, create/copy the `csk_` server
 key privately, and set `CROCHE_SERVER_KEY` in their server's secret environment. No chat paste.
 For a private local server terminal:
 
@@ -58,6 +58,6 @@ and anonymous-user limits before a paid request. Stream public message events th
 endpoint, not the project's credentials. Close the project on session/service shutdown.
 
 Croche runs the model for you; production usage is charged to your project's credit.
-Guide the user to **Settings → Budget & limits** if app access or spending is blocked; never
+Guide the user to **Manage → Budget & limits** if app access or spending is blocked; never
 increase limits on their behalf just to pass a test. Studio config applies at next open after
 sync; a backend using a server key receives released versions, not development drafts.
