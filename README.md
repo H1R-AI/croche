@@ -21,15 +21,13 @@
 invited developers; [request access](https://croche.ai/en#waitlist)
 ([Korean](https://croche.ai/#waitlist)).
 
-This is Croche’s developer home and coding-agent marketplace. Version 0.7.2 supports
-TypeScript web backends, React Native, native Swift, and Kotlin; this repository contains
-no SDK or Core source.
+This is Croche’s developer home and coding-agent marketplace. Croche 0.8.0 is available
+on npm for TypeScript web backends and React Native. Swift and Kotlin apps can use the
+native SDKs.
 
-**Upgrading from 0.6?** 0.7 is a breaking release: update the SDK, CLI, native packages
-and plugin together and follow the [update guide](https://docs.croche.ai/updating/). 0.7
-starts with a new local store; data saved on devices by 0.6 does not carry over. We
-recommend switching your project key to the new format: in Studio, open **Manage →
-Project keys** and choose **Rotate project key**. See the [release notes](CHANGELOG.md).
+**Upgrading from 0.7?** Croche 0.8 reports costs in credits. Update cost labels
+and pass per-user allowances in credits. Limits already stored by your app carry
+over automatically. See [Upgrading from 0.7](CHANGELOG.md#upgrading-from-07).
 
 ## Install in 3 steps
 
@@ -57,15 +55,15 @@ Project keys** and choose **Rotate project key**. See the [release notes](CHANGE
    for the CLI, the Node SDK and these examples. Choose the SDK for your app:
 
    ```sh
-   npm install @h1r-ai/croche
+   npm install @h1r-ai/croche@0.8.0
    # React Native apps install both:
-   npm install @h1r-ai/croche @h1r-ai/croche-react-native
-   npm install --global @h1r-ai/croche-cli
+   npm install @h1r-ai/croche@0.8.0 @h1r-ai/croche-react-native@0.8.0
+   npm install --global @h1r-ai/croche-cli@0.8.0
    ```
 
    Without a global CLI install, run
-   `npx --package @h1r-ai/croche-cli croche <command>` instead. For example,
-   the user can run `npx --package @h1r-ai/croche-cli croche login`.
+   `npx --package @h1r-ai/croche-cli@0.8.0 croche <command>` instead. For example,
+   the user can run `npx --package @h1r-ai/croche-cli@0.8.0 croche login`.
    In Windows PowerShell, run this once, then use plain `croche` and `npx`:
 
    ```powershell
@@ -94,19 +92,18 @@ Project keys** and choose **Rotate project key**. See the [release notes](CHANGE
    }
    // app/build.gradle.kts
    dependencies {
-       implementation("ai.croche:croche-android:0.7.+")
+       implementation("ai.croche:croche-android:0.7.2")
    }
    ```
 
-   npm installs the latest published version; commit your project’s lockfile to
-   pin its resolved dependencies. Because 0.x minor releases may break compatibility,
-   native dependencies stay within 0.7.x with the ranges above.
+   Commit your project’s npm lockfile to pin its resolved dependencies. The native
+   examples use the current Swift and Kotlin releases in the 0.7.x series.
 
-   With an invite, sign in to [Studio](https://studio.croche.ai) and create an
-   account key. Run
-   `croche login` yourself in your terminal. Its prompt hides the key; never paste
-   it into chat. An environment override uses `CROCHE_ACCOUNT_KEY`
-   (`CROCHE_DEVELOPER_KEY` is no longer read). For React Native on iOS, also run
+   With an invite, sign in to [Studio](https://studio.croche.ai) and create a
+   project or select one you already have. Run `croche login` in your terminal and
+   follow the prompts. If you use an account key, enter it at the hidden prompt.
+   Keep keys out of chat. Set `CROCHE_ACCOUNT_KEY` for automation that uses an
+   account key. For React Native on iOS, also run
    `cd ios && pod install`.
 
 3. **Ask your coding agent to build the feature.** For example: “Add a Croche agent

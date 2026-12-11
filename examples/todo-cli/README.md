@@ -41,7 +41,7 @@ status and closes the `Croche`; the tool handler validates current app data.
 ## Run in three commands
 
 **Node 22.13+ on macOS/Linux.** The example pins
-**published `@h1r-ai/croche` 0.7.2**. Check live text/image requests and
+**published `@h1r-ai/croche` 0.8.0**. Check live text/image requests and
 file protections in your own app environment.
 The offline tests need only Node, not an SDK installation or account.
 
@@ -63,8 +63,9 @@ editing and deleting tasks are intentionally outside this small example.
 Your only account step is to sign up at [Studio](https://studio.croche.ai), create an Account
 key under **Account → Account keys**, and run **`croche login` yourself** in a private terminal
 on the same machine/account as the coding agent. The agent can install the
-`@h1r-ai/croche-cli` package first with permission. The hidden login prompt is the only
-place you paste the key—never into agent chat or a command argument.
+`@h1r-ai/croche-cli@0.8.0` package first with permission. Choose **Paste an account key**
+to let the agent create a new project. Enter the key at the hidden prompt and keep
+it out of agent chat and command arguments.
 
 For PowerShell, the human runs this once, then uses plain `croche`:
 
