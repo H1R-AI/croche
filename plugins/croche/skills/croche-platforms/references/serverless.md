@@ -6,7 +6,7 @@ Croche runs inside the customer's deployment, not a hosted app backend supplied 
 Use the [published TypeScript guide](https://docs.croche.ai/sdks/typescript/#cloudflare-workers)
 as the **single deployment walkthrough**, and only when its displayed SDK/source version matches
 the `@h1r-ai/croche` version you install.
-If the installed package or docs lack Workers support, install the matching 0.7 package; do not
+If the installed package or docs lack Workers support, install the matching 0.8 package; do not
 substitute an older SDK, a custom WASM loader, or an unverified serverless host.
 
 Pass both a durable StateStore and a BlobStore in `adapters` for Workers

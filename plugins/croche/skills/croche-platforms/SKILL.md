@@ -23,10 +23,7 @@ use the usage and limits shown in Studio, not a separate model-service setup.
 Install the latest published packages, preserving the app's package manager and lockfile: web and
 Node `@h1r-ai/croche@latest` and `@h1r-ai/croche-cli@latest`; React Native
 `@h1r-ai/croche-react-native@latest` with the `@h1r-ai/croche` version it requires; Android and iOS
-the latest published version. Do not resolve an older 0.6 or 0.5 package. For an existing app
-moving from 0.6, follow [Upgrading from 0.6](https://docs.croche.ai/updating/), including the
-project key switch.
-Both plugin formats follow the SDK version.
+the published release matching the 0.8 API.
 
 Node.js 22.13+ on macOS/Linux; Windows verification pending. PowerShell syntax does not establish
 Windows support. Verify the installed version and platform behavior.
@@ -48,14 +45,13 @@ Use `croche-config` for the complete selection rules.
 
 ## Native gate
 
-Use the matching native **0.7** artifacts, not an older published SDK. Installation and
+Use the matching native **0.8** artifacts. Installation and
 `Croche.open` first-turn examples are in [ios.md](references/ios.md) and
 [android.md](references/android.md). Publication is not proof of platform behavior.
 Verify a simulator/emulator first turn and release credential exclusion in the target app.
 Never claim an example was run without running it. Use git-ignored `.xcconfig` (iOS) or
 `local.properties` (Android), wired only into Debug and excluded from Release at build time.
-If the 0.7 native package does not resolve, report that blocker; do not downgrade the API or
-rewrite an existing native app into a different stack unasked.
+If the matching native package does not resolve, report the blocker with the package and target.
 
 ## Verify the actual target
 

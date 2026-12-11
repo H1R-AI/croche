@@ -2,13 +2,13 @@
 
 # iOS · Swift project API
 
-Use this guide for the native **0.7** App API: `Croche.open` → `agent()` → `request()`.
+Use this guide for the native **0.8** App API: `Croche.open` → `agent()` → `request()`.
 Verify Xcode integration,
 simulator first turn and release credential exclusion; package publication is not proof of those checks.
 
 ## Install the Swift package
 
-Requires iOS 15+ and a Swift 6-capable Xcode. Pin an exact published 0.7 release of
+Requires iOS 15+ and a Swift 6-capable Xcode. Pin an exact published 0.8 release of
 `https://github.com/H1R-AI/croche-swift` in Xcode, add its **CrocheRuntime** product to the
 app target, and import `CrocheRuntime`. A Swift package can also use a downloaded
 copy of that package by path, for example:
@@ -27,7 +27,7 @@ Preserve the app's existing dependencies.
 ## One human step; the agent sets up the project
 
 The coding agent installs the CLI with permission. The human signs up at
-the Studio that `croche auth whoami --json` names (`studio_url`, or `error.details.studio_url` before login), creates one account key under **Account → Account keys**, and
+the Studio that `croche auth whoami --json` names (`studio_url`, or `error.details.studio_url` before login), approves the project in Studio, and
 runs **`croche login`** privately. Never ask for a key in chat or run login for them. Reuse a
 confirmed login. After the human says done, re-check authentication and the private key file,
 then continue setup and the first authorized live turn in the same turn. Capture CLI JSON
@@ -47,6 +47,10 @@ is only for CLI authentication; it never goes in the app.
 The CLI can write its `CROCHE_DEVELOPMENT_KEY` assignment directly to an `.xcconfig` file; Xcode does
 not load the CLI's default `.env`. The agent creates the `Config` directory first, verifies the
 file is not tracked by Git, and runs:
+
+Use the command with an authorized account-key login. With a browser or
+device-code login, the user creates the key in Studio and saves it into the
+private file for this platform.
 
 ```sh
 croche development-keys create --project PROJECT_ID --dotenv-file Config/Croche.Debug.xcconfig --json

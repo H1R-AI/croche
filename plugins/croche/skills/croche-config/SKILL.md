@@ -9,8 +9,7 @@ description: Edit or diagnose Croche config bundles, Cloud patches, explicit mod
 
 The app supplies a bundle in the [current configuration schema](https://docs.croche.ai/concepts/config.md)
 to `Croche.open({bundledConfig,...})`. The Cloud supplies a patch over that bundle. Tools and wiki documents are registered
-in app code, never in config. Do not reconstruct a 0.5 flat config or silently
-substitute a legacy SDK to make an example pass. The example uses a schema-7 bundle.
+in app code. The example uses a schema-7 bundle.
 
 ```ts
 import type { Json } from '@h1r-ai/croche';
@@ -37,26 +36,34 @@ Preserve that choice; no SDK model constant or Cloud default supplies it. Agent
 run settings may override inherited project defaults. Language entries contain
 wording (`instructions`, `toolGuide`, `wikiGuide`), not model or
 other run settings. The authored default must be in the supported language set.
-Do not reuse the old project/language model hierarchy.
+Use only [listed Croche model IDs](references/models.md) for defaults, overrides and fallbacks. An unlisted ID can refuse a config release with `model_not_offered`.
 
 Use `project.defaults.context.turnTokens` to set the shared target average input
 tokens per model call. An agent can override it at `agents.<id>.context.turnTokens`.
 Use `project.defaults.maxIterations` to set the model-call limit for a turn.
 Override it at `agents.<id>.maxIterations`. The default is 5 and the accepted
-range is 1–32 inclusive. Late tool results also count against the call budget
-since the last outside input. When the limit prevents another call, the turn
-reports `iteration_limit` and keeps effects already completed.
+range is 1–32 inclusive. A limit of N allows up to N−1 tool rounds. The last
+model call, if reached, offers no tools and asks the model to answer. Late tool
+results also share a call budget since the last outside input. If that budget
+prevents another call, the turn reports `iteration_limit` and keeps completed
+effects.
 
-Unknown authoring fields are errors.
-`context.turnTokens` and `context.memoryShare` are used exactly as written. If
-they cannot fit the agent's instructions and tools, opening the agent fails with
-`invalid_configuration` and the message names the value that works. The most one
-call may hold is not configured: it is 100,000 tokens, or 80% of the model's
-context length when that is smaller. Keep input/output and tool-result limits
-separate; input limits never authorize silent truncation. Reasoning/output settings affect both
-quality and cost. Explicit `fallbacks`, if used, are run parameters; they are
-not an SDK-selected chain. Verify the chosen model on the actual app workload rather
-than treating a historical price/latency table as a guarantee.
+Unknown authoring fields fail validation. `context.turnTokens` and
+`context.memoryShare` are used exactly as written. An agent open that cannot fit
+instructions and tools returns `invalid_configuration` with a workable value.
+Keep input, output and tool-result limits separate. Reasoning/output settings
+affect quality and cost. Choose explicit `fallbacks` only from listed models.
+
+## Service tier
+
+Omit `serviceTier` for standard. Set `"fast"` in project defaults, a chat agent,
+or its app-side override only when the selected model supports it.
+It applies to all model calls for that agent. An unsupported tier returns
+`service_tier_unsupported` before any model call. Leave the key absent if 0.7
+installations still need Cloud patches for the project. Writing any explicit
+tier can stop those installations from receiving subsequent patches, including
+when the value is `"standard"`. `croche config save` omits explicit standard in
+a tier-free bundle and patch.
 
 ## Instances and app-owned access
 
@@ -82,8 +89,7 @@ originals are memory-only for that session.
 
 Use a CLI version compatible with the app SDK. Read its current command help and the project's existing
 draft before editing; preserve the document's base/revision and patch envelope.
-Do not fabricate an old schema-2/3/4 document or overwrite a whole bundle when
-the operation expects a patch. Resolve a revision conflict against the latest
+Keep edits within the patch envelope. Resolve a revision conflict against the latest
 draft without discarding someone else's edit.
 
 Development-key installations follow development drafts; production uses the released

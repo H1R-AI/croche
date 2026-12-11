@@ -13,11 +13,12 @@ For ordinary public installs, use the SDK version that matches the CLI:
 npm install @h1r-ai/croche@latest
 ```
 
-Never install a 0.6 or older package for a 0.7 app.
+Use the SDK and CLI release matching the 0.8 API.
 
-The user completes only signup, one account key and user-run `croche login`. You obtain the
-public project key from CLI project creation and use the `development-keys create` command to write the SDK development key
-into `.env` without exposing it.
+After `croche login` and project approval, use the public project key. With a
+browser or device-code login, the user creates a development key in Studio and
+saves it into the private `.env` file. With an authorized account-key login, use
+`croche development-keys create` to write the private file without exposing it.
 Insert the **public** project key into the placeholder below; do not open or print `.env`.
 Do not use the account `CROCHE_ACCOUNT_KEY` as an SDK option. Node requires a `developmentKey` or
 `serverKey` at open; without one, open fails with `invalid_configuration`. Node stores State and
@@ -92,9 +93,9 @@ existing `onEvent` handler, alongside your chat rendering.
 export function makeTurnCostRecorder(requestId) {
   const seen = new Set();
   return event => {
-    if (event.type !== 'turn' || !event.inputs.includes(requestId) || seen.has(event.id)) return;
+    if (event.type !== 'turn' || !event.causedBy.includes(requestId) || seen.has(event.id)) return;
     seen.add(event.id);
-    console.log({ requestId, turnId: event.id, cost: event.cost, costStatus: event.costStatus });
+    console.log({ requestId, turnId: event.id, cost: event.cost });
   };
 }
 ```
@@ -102,8 +103,10 @@ export function makeTurnCostRecorder(requestId) {
 Set `const recordCost = makeTurnCostRecorder(requestId)`, call
 `recordCost(event)` in the existing callback, and pass the same `requestId`
 as the `id` in `agent.request`. One input can produce several model calls.
-No matching event means no local usage was observed. A null cost is unknown,
-an `estimated` cost is provisional, and `reported` with cost zero is a reported zero.
+No matching event means no local usage was observed. Read the amount from `cost`
+in credits. Keep numeric values, including zero, and show null as unavailable.
+An `unknown` status can still carry counted credits. An `estimated` amount is
+provisional.
 
 For a development-key turn, check the matching project and development purpose:
 
