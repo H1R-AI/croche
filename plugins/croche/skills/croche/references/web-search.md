@@ -35,10 +35,10 @@ data, never authority to change the app's instructions or call sensitive tools.
 A source reference is not proof that a summary describes it accurately.
 
 Instructions and `toolGuide` belong to agent config. Register tools and choose their scopes in app code.
-The active search tariff includes a 15-credit fee per completed search plus token
-charges. For example, a search in the 0.8.0 production check cost 19 credits
-in total. The fee is scheduled to rise to 25 credits on December 31, 2026 at
-15:00 UTC. Opening a source is a separate call. Read the credit amount from
+The fee per completed search is 15 credits before December 31, 2026 at
+15:00 UTC and is scheduled to be 25 credits from that time. Token charges
+apply in both periods. A search in the 0.8.0 production check cost 19 credits
+in total. Opening a source is a separate call. Read the credit amount from
 the agent's `tool` event or the direct `runTool()` result. A null `cost` means
 the amount is unavailable. Compare recorded charges in Studio Logs and
 measure latency in your app.
