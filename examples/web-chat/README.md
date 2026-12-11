@@ -6,7 +6,7 @@ of server code and one HTML file.
 ## Run it
 
 1. In this folder, run `npm install` (Node 22.13 or later); it installs the SDK declared
-   in this example’s `package.json`. For a new app, use `npm install @h1r-ai/croche`
+   in this example’s `package.json`. For a new app, use `npm install @h1r-ai/croche@0.8.0`
    and commit its lockfile.
 2. For development, put your keys in this folder's `.env`, the same way as the CLI and
    [todo-cli](../todo-cli/README.md). From **this example's folder**, run
