@@ -13,7 +13,8 @@ with `store_too_new`. Preserve the user's store and fix forward on 0.8.
   and keep it out of known spend totals. Node, Workers, React Native, and Swift
   retain their public API shapes.
 - With SDK 0.8, public `cost` on `turn` and `tool` events and `decide()` and
-  `runTool()` results is in credits. Relabel the UI and set app-owned thresholds in credits. A 0.7 runtime
+  `runTool()` results is in credits. Relabel the UI and convert app-owned
+  thresholds once at the migration rate of 1,500 credits per USD. A 0.7 runtime
   still emits its legacy `turn.cost` after the account switches. Do not show it
   as credits. Upgrade to 0.8 to read credit amounts, or check the charge in Studio.
   Historical costs without a credit amount read
@@ -40,7 +41,7 @@ with `store_too_new`. Preserve the user's store and fix forward on 0.8.
   daily allowance per user, and a 200,000-credit per-user maximum. These are
   credit-project defaults. At the switch, Cloud maps the legacy standard
   project budget and per-user maximum to their new defaults. Other stored
-  amounts convert once, rounded up to 0.1 credit.
+  amounts convert once at 1,500 credits per USD, rounded up to 0.1 credit.
   Zero stays zero. The stored per-user allowance converts and stays capped
   by its maximum. Verify the resulting values in Studio. Leave at least 10 credits of
   project budget when a new production key is needed. For unverified access,
