@@ -12,15 +12,19 @@ with `store_too_new`. Preserve the user's store and fix forward on 0.8.
 - Kotlin `RuntimeEvent.Turn.cost` is now `Double?`. Handle `null` as unavailable
   and keep it out of known spend totals. Node, Workers, React Native, and Swift
   retain their public API shapes.
-- Public `cost` on `turn` and `tool` events and `decide()` and `runTool()` results
-  is in credits. Relabel the UI and convert app-owned USD thresholds and defaults
-  at 1,500 credits per USD. Historical costs without a credit amount read
+- With SDK 0.8, public `cost` on `turn` and `tool` events and `decide()` and
+  `runTool()` results is in credits. Relabel the UI and convert app-owned
+  thresholds once at the migration rate of 1,500 credits per USD. A 0.7 runtime
+  still emits its legacy `turn.cost` after the account switches. Do not show it
+  as credits. Upgrade to 0.8 to read credit amounts, or check the charge in Studio.
+  Historical costs without a credit amount read
   `costStatus: 'unknown'` and `cost: null`. Recorded no-charge zeroes still read
   `none` and `0`. For new operations, a numeric `cost` can coexist with an unknown
-  provider receipt. Read `cost` for the amount and display `null` as unavailable.
-- `croche.allowance.set(limit)` takes credits per UTC day. For example, change
-  `allowance.set(5)` for $5/day to `allowance.set(7500)`. Stored 0.7 limits convert
-  at 1,500 credits per USD. The limit accepts at most six decimal places. Excess
+  cost status. Read `cost` for the amount and display `null` as unavailable.
+- In 0.8, `croche.allowance.set(limit)` takes credits per UTC day. For example,
+  `allowance.set(7500)` sets a daily limit of 7,500 credits. A 0.7 binary still
+  interprets that parameter in its legacy unit. Stored app-set limits convert
+  when the app upgrades. The limit accepts at most six decimal places. Excess
   precision gives `invalid_input`. A stored limit with seven or more decimal
   places refuses paid calls until the app calls `allowance.set` with a valid
   limit. Spend counted earlier that UTC day does not carry over to the first
@@ -33,12 +37,13 @@ with `store_too_new`. Preserve the user's store and fix forward on 0.8.
 
 ## Studio limits and configuration
 
-- Studio project budgets and per-user limits convert once at the account switch.
-  Studio converts at 1,500 credits per USD and rounds up to 0.1 credit. Zero
-  stays zero. The stored $10 project budget default becomes
-  100,000 credits and the stored $100 per-user maximum default becomes 200,000
-  credits. The per-user default converts at the same rate, capped by its
-  maximum. Verify the converted values in Studio. Leave at least 10 credits of
+- New credit projects default to a 100,000-credit monthly budget, a 5,000-credit
+  daily allowance per user, and a 200,000-credit per-user maximum. These are
+  credit-project defaults. At the switch, Cloud maps the legacy standard
+  project budget and per-user maximum to their new defaults. Other stored
+  amounts convert once at 1,500 credits per USD, rounded up to 0.1 credit.
+  Zero stays zero. The stored per-user allowance converts and stays capped
+  by its maximum. Verify the resulting values in Studio. Leave at least 10 credits of
   project budget when a new production key is needed. For unverified access,
   also leave at least 15 credits in its separate monthly limit.
 - Writes using `_usd` budget or allowance fields on a credit project

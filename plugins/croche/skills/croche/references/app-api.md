@@ -68,7 +68,7 @@ export type RunToolResult =
   | { id: string; status: 'unknown'; originalStatus: string; fields: Json }
 ```
 
-`cost` is in credits: `reported` is final and `none` carries a zero cost. `unknown` means the provider reported no cost; `cost` is then the credits the call was counted, or null when it has no count. A failed purchase that Croche Cloud may still bill has no count yet and reads `unknown` with a null cost. A call settled before 0.8 has no credit count: it reads `unknown` with a null cost, or `none` with zero if it was settled as `none` at zero. The first result and every same-ID replay carry the same `cost` and `costStatus`.
+`cost` is in credits: `reported` is final and `none` carries a zero cost. `unknown` means a charge report is missing. A numeric `cost` is the credit count Croche recorded, and `null` means no credit count is available. A failed purchase that Croche Cloud may still bill has no count yet and reads `unknown` with a null cost. A call settled before 0.8 has no credit count: it reads `unknown` with a null cost, or `none` with zero if it was settled as `none` at zero. The first result and every same-ID replay carry the same `cost` and `costStatus`.
 
 ### Sending, observing and retaining inputs
 
@@ -126,7 +126,7 @@ Text over its limit is refused with `input_too_large` and never truncated.
 
 ## Events (`subscribe`)
 
-`turn.cost` is in credits. A reported value is final for that turn. A model or summary call without an observed provider cost reports `unknown`, including after cancellation, preemption or interruption; its `cost` is then the credits the call was counted, or null when it has no count. An `estimated` cost, when present, is provisional. The status `none` carries a zero cost. A turn recorded by a runtime before 0.8 has no credit count: it reads `unknown` with a null cost, or `none` with zero if it was recorded as `none` at zero. Agent `tool` events follow the same rules. Later balance reconciliation does not rewrite the History event. The optional `provider` label is diagnostic and does not affect routing or billing.
+`turn.cost` is in credits. A reported value is final for that turn. A model or summary call with a missing charge report has `unknown` status, including after cancellation, preemption or interruption. A numeric `cost` is the credit count Croche recorded. If `cost` is null, no credit count is available. An `estimated` cost, when present, is provisional. The status `none` carries a zero cost. A turn recorded by a runtime before 0.8 has no credit count: it reads `unknown` with a null cost, or `none` with zero if it was recorded as `none` at zero. Agent `tool` events follow the same rules. Later balance reconciliation does not rewrite the History event. The optional `provider` label is diagnostic and does not affect routing or billing.
 
 Tool events represent agent calls. Each agent tool call uses the same Core-assigned `turnId:iteration:n` in `ToolEvent.id`, `ToolContext.callId`, and attachment `callId`. Here `n` is the zero-based index in the model response. Updates keep that ID and the first sequence. Core keeps provider IDs in the model messages stored with History. Model memory calls stay private. Ignore or log unknown event types.
 
