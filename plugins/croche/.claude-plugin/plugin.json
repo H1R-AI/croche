@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "croche",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "description": "Build with Croche: guided SDK setup, CLI workflows, app config, platform integration and troubleshooting.",
   "author": {
     "name": "Croche"
@@ -12,5 +12,6 @@
     "./skills/croche-config",
     "./skills/croche-platforms",
     "./skills/croche-troubleshoot"
-  ]
+  ],
+  "hooks": "./hooks/claude.json"
 }

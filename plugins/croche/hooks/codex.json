@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v node >/dev/null 2>&1; then node \"${PLUGIN_ROOT}/hooks/check-updates.mjs\" codex; fi",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}
