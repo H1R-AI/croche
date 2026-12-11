@@ -21,9 +21,8 @@
 invited developers; [request access](https://croche.ai/en#waitlist)
 ([Korean](https://croche.ai/#waitlist)).
 
-This is Croche’s developer home and coding-agent marketplace. Croche 0.8.0 is available
-on npm for TypeScript web backends and React Native. Swift and Kotlin apps can use the
-native SDKs.
+This is Croche’s developer home and coding-agent marketplace. Croche 0.8.0 supports
+TypeScript web backends, React Native, Swift and Kotlin/Android.
 
 **Upgrading from 0.7?** Croche 0.8 reports costs in credits. Update cost labels
 and pass per-user allowances in credits. Limits already stored by your app carry
@@ -70,11 +69,11 @@ over automatically. See [Upgrading from 0.7](CHANGELOG.md#upgrading-from-07).
    Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
    ```
 
-   Native Swift: choose **Up to Next Minor Version** from **0.7.2** in Xcode,
+   Native Swift: choose **Up to Next Minor Version** from **0.8.0** in Xcode,
    or add this dependency in `Package.swift`:
 
    ```swift
-   .package(url: "https://github.com/H1R-AI/croche-swift", .upToNextMinor(from: "0.7.2"))
+   .package(url: "https://github.com/H1R-AI/croche-swift", .upToNextMinor(from: "0.8.0"))
    ```
 
    Native Kotlin: add the Maven repository to the existing
@@ -92,12 +91,11 @@ over automatically. See [Upgrading from 0.7](CHANGELOG.md#upgrading-from-07).
    }
    // app/build.gradle.kts
    dependencies {
-       implementation("ai.croche:croche-android:0.7.2")
+       implementation("ai.croche:croche-android:0.8.0")
    }
    ```
 
-   Commit your project’s npm lockfile to pin its resolved dependencies. The native
-   examples use the current Swift and Kotlin releases in the 0.7.x series.
+   Commit your project’s lockfiles to pin the resolved dependencies.
 
    With an invite, sign in to [Studio](https://studio.croche.ai) and create a
    project or select one you already have. Run `croche login` in your terminal and
