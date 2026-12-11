@@ -129,8 +129,7 @@ partial progress before refusing. Never clear data to conceal a failure.
 Send one ordered `input` array with text and image elements. A text element may
 have `kind:'user'`, `'app_event'` or `'app_state'`; app state is opaque text, not
 a JSON delta. The app still validates tool effects against authoritative state.
-Images carry `data` (base64) or `uri`, optional `mediaType` and `alt`. Do not use
-legacy File/Blob/image fields. Choose an allowed [model that reads images](https://docs.croche.ai/models.md#which-model).
+Images carry `data` (base64) or `uri`, optional `mediaType` and `alt`. Choose an allowed [model that reads images](https://docs.croche.ai/models.md#which-model).
 Platform acquisition and codec support differ:
 verify on the actual target. Input size failures are typed, never truncation.
 An oversized tool result fails the turn rather than being sent to the model.

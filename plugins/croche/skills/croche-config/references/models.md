@@ -28,34 +28,38 @@ settings in a language entry. Keep structured-output and model capability constr
 verify the chosen model on the app's actual workload rather than assuming every parameter works.
 
 The app chooses its model explicitly in `project.defaults.model`. There is no SDK default.
-The IDs below are projected from the SDK's known-model tuning data, not an allowlist. Other
-model IDs can be used; verify the exact identifier and capabilities with the selected service.
-Do not infer input support from a different model's tuning row.
+Use only listed models for the slot. The selectable chat catalog is below. For
+decision agents and image tools, verify the model offered for that specific use.
+A listed model still needs project access and support for the selected input and tier.
 
-- `anthropic/claude-haiku-5.5` — reads images
+- `deepseek/deepseek-v4-flash-0731` — no image input
+- `deepseek/deepseek-v4.1-flash` — reads images
+- `google/gemini-3.8-flash` — reads images
+- `google/gemini-3.5-flash-lite` — reads images
+- `z-ai/glm-5.3-flash` — reads images
+- `openai/gpt-6-luna` — reads images
+- `xiaomi/mimo-v2.6-flash` — reads images
+- `qwen/qwen3.7-flash` — reads images
+- `google/gemma-4-31b-it` — reads images
 - `anthropic/claude-opus-5.5` — reads images
 - `anthropic/claude-sonnet-5.5` — reads images
-- `deepseek/deepseek-v4-flash` — no image input
-- `deepseek/deepseek-v4-flash-0731` — no image input
-- `deepseek/deepseek-v4-pro-0813` — no image input
-- `deepseek/deepseek-v4.1-flash` — reads images
-- `deepseek/deepseek-v4.1-flash-1017` — reads images
-- `google/gemini-3.1-pro-preview` — reads images
-- `google/gemini-3.5-flash-lite` — reads images
-- `google/gemini-3.8-flash` — reads images
-- `google/gemma-4-31b-it` — reads images
-- `minimax/minimax-m3.1-flash` — reads images
-- `moonshotai/kimi-k3` — reads images
-- `moonshotai/kimi-k3.1-pro` — reads images
-- `openai/gpt-6-astra` — reads images
-- `openai/gpt-6-luna` — reads images
 - `openai/gpt-6.1-sol` — reads images
-- `qwen/qwen3.7-flash` — reads images
-- `tencent/hy4-flash` — reads images
+- `openai/gpt-6-astra` — reads images
+- `google/gemini-3.1-pro-preview` — reads images
 - `x-ai/grok-4.7` — reads images
-- `xiaomi/mimo-v2.6-flash` — reads images
+- `moonshotai/kimi-k3` — reads images
+- `deepseek/deepseek-v4-pro-0813` — no image input
 - `z-ai/glm-5.3` — no image input
-- `z-ai/glm-5.3-flash` — reads images
+- `deepseek/deepseek-v4.1-flash-1017` — reads images
+- `tencent/hy4-flash` — reads images
+- `minimax/minimax-m3.1-flash` — reads images
+- `moonshotai/kimi-k3.1-pro` — reads images
+- `anthropic/claude-haiku-5.5` — reads images
+- `deepseek/deepseek-v4-flash` — no image input
+- `openai/gpt-6.2-sol` — reads images
+- `google/gemini-4-neon` — reads images
+- `google/gemini-4-hydrogen` — reads images
+- `openai/gpt-6.2-astra` — reads images
 
 ## Image models and reference images
 
@@ -155,6 +159,6 @@ Croche receipt shows it) or inferred.
 - Name each reference by its order and role in the prompt, for example 'the man in image 1' or 'the style of image 4', and say what to ignore in it. (inferred)
 - With a face reference attached, describe the action, place and clothes rather than the face; written facial features compete with the image. (inferred)
 
-Match the tuning data to the SDK version you ship. For configuration and language behavior,
+Use the current [model catalog](https://docs.croche.ai/models.md) when building or releasing a config. For configuration and language behavior,
 read [the config skill](../SKILL.md) or the online [Models page](https://docs.croche.ai/models.md).
 The [documentation index](https://docs.croche.ai/llms.txt) lists every public Markdown page.

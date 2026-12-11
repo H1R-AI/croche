@@ -19,25 +19,28 @@ Tell the user where to act, then retry once only after the cause changes and ret
 | Error / symptom | What to check or do | What to tell the user |
 | --- | --- | --- |
 | `invite_required` | Account activation is incomplete. | “Sign in to Studio and redeem your invite privately. Do not send me the code.” |
-| CLI account command: `missing_credentials` | Capture `auth whoami` privately and report authentication status only, never prefixes, stored files or environment values; `cdt_` is not an account key. | “Sign up, create an account key at Account → Account keys (under Personal), then run `croche login` yourself and enter it at the hidden prompt.” Login remains pending verification; the agent never runs it. Local-control credentials are separate; do not substitute the account key for them. |
+| CLI `missing_credentials`, `session_expired`, `session_project_mismatch` | Read `croche auth status --json` privately. Verify the intended project. | Use `croche login` and approve the project in Studio. Use `croche login --device` from a remote terminal. |
+| `model_not_offered`, `model_unavailable` | Check that defaults, overrides and fallbacks are listed and enabled for this project. | Choose a listed allowed model. |
+| `service_tier_unsupported` | The model cannot run at the configured tier. No model call ran. | Use a model that supports the tier or omit `serviceTier` for standard. |
+| `iteration_limit` | Check the call budget. With `maxIterations: N`, the final call is tool-free and there are at most N−1 tool rounds. | Verify completed tool effects before retry. Adjust the workflow or its approved call budget. |
+| `user_allowance_disabled` | The project does not allow the app to set a per-user credit limit. | Use Studio's limit. |
 | `account_credit_exhausted` | Production Runtime credit is unavailable. Stop further paid checks. | “Check your account → Billing → Runtime credits. Decide yourself whether to add credit; I will not purchase or raise limits.” |
-| `development_allowance_exhausted` | The Studio development allowance is exhausted. | “Check account → Billing → Studio plan for the allowance shown. A total cap does not necessarily reset next week; don't create more keys to bypass it.” |
+| `development_allowance_exhausted` | The Studio development allowance is exhausted. | “Check account → Billing → Studio plan for the allowance shown. Check the reset and any cap shared by the active CLI session.” |
 | `project_budget_exhausted` | Read project budget and app access status. | “Check Manage → Budget & limits. Only change the budget if that is your intended spending decision.” |
 | `unverified_allowance_exhausted` | The allowance for installs without platform proof is exhausted. | “Check Manage → App verification and Budget & limits. Another install/key is not a reset; completing the proper app-verification path is a separate release task.” |
 | `gateway_unavailable` | Model access is unavailable. Check Studio project status; wait for sync before one authorized retry. | “Croche could not run the model right now. If it persists, send support the redacted error code, project ID and time.” Do not ask for another kind of model-service credential. |
 | `human_session_required` | This action requires the signed-in human. | “Please complete this in Studio.” Do not try a different credential or endpoint to bypass approval. |
 | `draft_conflict` | Preserve the local edit; fetch the latest draft into another file, compare and reconcile. | “Someone changed the draft. I will show the difference before saving the combined edit.” |
-| `unsupported_encoding` | The CLI input file is UTF-16 instead of UTF-8. | “Save it as UTF-8; in Windows PowerShell 5.1 use `Set-Content ... -Encoding UTF8`.” Windows execution remains unverified. |
+| `unsupported_encoding` | Check that the CLI input file is UTF-8. | “Save it as UTF-8; in Windows PowerShell 5.1 use `Set-Content ... -Encoding UTF8`.” Verify with the installed CLI. |
 | `invalid_configuration` | Validate option names/types, declarations and handlers; remove invented options, not requested capabilities. On Node and Workers, a missing `developmentKey`/`serverKey` is refused at open. Context numbers that cannot fit are refused with a message naming the value that works; use that value. | Explain the specific invalid field using the installed SDK's API. For replacement/locale rules use `croche-config`. |
-| `store_refused`, `store_too_new`, `corrupt_store` | The store was written by 0.6, by a 0.7 pre-release build older than the released 0.7 store format, or by a newer SDK, or it is unreadable. Stores written by a released 0.7 build reopen in later 0.7 releases. Nothing was changed. | Go by the error code, never by the SDK version alone. In development, open a fresh store path. For users' data, read [recovery.md](references/recovery.md) and obtain informed consent before any deletion. |
+| `store_refused`, `store_too_new`, `corrupt_store` | The build cannot open the store. Capture its code and preserve the store. | Read [recovery.md](references/recovery.md). A fresh store is only for disposable development data. |
 | `store_full` | The instance cannot fit the new work within its byte budget. | Explain the limit. Clearing the conversation (`clearHistory()`) or deleting data needs the user's consent; never clear to hide the error. |
 | `store_busy` | Another owner still has the store open. | Close the correct app/project before reopening; do not delete lock/storage files or an unrelated process. |
 | `idempotency_conflict` | The last input ID, or an unfinished one, was resent with different content. Croche keeps only the last accepted ID; an older finished ID is a new input. | Restore the original ID/payload for delivery retry; use a new ID only for an explicitly new request, after checking prior effects. |
 
 ## Development-key setup failures
 
-Candidate CLI errors below still need verification against the installed release. Never use
-secret output as a fallback.
+Verify the CLI error code. Keep secret output private.
 
 - `tracked_env_file`: choose an untracked, ignored destination; do not write into source control.
 - `development_key_exists`: no key was issued; preserve the existing value. `--force` needs explicit
@@ -74,4 +77,4 @@ login does not supply SDK values. A missing SDK variable is not a reason to requ
 Report what was observed, what changed, what was actually rerun, and what the user still needs
 to do. A syntax check, package install, or Studio sign-in alone is not a successful SDK turn.
 
-If `croche development-keys create --env-file ...` exits 9, use `--dotenv-file PATH` for the CLI destination. Node’s `node --env-file=.env app.mjs` is a separate, unchanged environment loader.
+If `croche development-keys create --env-file ...` exits 9, use `--dotenv-file PATH` for the CLI destination. Node’s `node --env-file=.env app.mjs` is the runtime environment loader.

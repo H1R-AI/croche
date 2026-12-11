@@ -2,11 +2,7 @@
 
 # A store was refused
 
-Use for `store_refused`, `store_too_new`, `corrupt_store` or `store_full`. 0.7 does not migrate
-stores written by 0.6 or by 0.7 pre-release builds older than the released 0.7 store format.
-Stores written by a released 0.7 build reopen in later 0.7 releases, so act on the error code,
-never on the SDK version alone. The refused open does not change the data. In development, the
-simplest fix is a fresh store path; for real users' data, follow the steps below.
+Use for `store_refused`, `store_too_new`, `corrupt_store` or `store_full`. Preserve user data, and act on the reported code.
 
 Tell the user plainly: **This saved data cannot be opened by this SDK. Nothing was
 changed. Resetting it permanently deletes the conversation, memories and stored

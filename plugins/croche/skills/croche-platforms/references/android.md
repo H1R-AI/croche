@@ -2,7 +2,7 @@
 
 # Android · Kotlin project API
 
-Use this guide for the native **0.7** App API: `Croche.open` → `agent()` → `request()`.
+Use this guide for the native **0.8** App API: `Croche.open` → `agent()` → `request()`.
 Verify Gradle integration,
 emulator first turn and release credential exclusion; package publication is not proof of those checks.
 
@@ -21,9 +21,9 @@ dependencyResolutionManagement {
 }
 ```
 
-Pin an exact published 0.7 release for `crocheVersion` in the app's Gradle properties. Use a
+Pin an exact published 0.8 release for `crocheVersion` in the app's Gradle properties. Use a
 version listed in https://maven.croche.ai/ai/croche/croche-android/maven-metadata.xml.
-If no 0.7 release is available or it does not resolve, report that blocker instead of installing an older release.
+If no 0.8 release is available or it does not resolve, report that blocker instead of installing an older release.
 In `app/build.gradle.kts`:
 
 ```kotlin
@@ -39,7 +39,7 @@ bare AAR without its dependencies. No app-side Rust/NDK build is required. Windo
 ## One human step; the agent sets up the project
 
 The coding agent installs the CLI with permission. The human signs up at
-the Studio that `croche auth whoami --json` names (`studio_url`, or `error.details.studio_url` before login), creates one account key under **Account → Account keys**, and
+the Studio that `croche auth whoami --json` names (`studio_url`, or `error.details.studio_url` before login), approves the project in Studio, and
 runs **`croche login`** privately. Never ask for a key in chat or run login for them. Reuse a
 confirmed login. After the human says done, re-check authentication and the private key file,
 then continue setup and the first authorized live turn in the same turn. Capture CLI JSON
@@ -58,6 +58,10 @@ is only for CLI authentication; it never goes in the app.
 
 Android does not load the CLI's default `.env`. From the Android project root, verify that
 `local.properties` is git-ignored and not tracked, then have the agent run:
+
+Use the command with an authorized account-key login. With a browser or
+device-code login, the user creates the key in Studio and saves it into the
+private file for this platform.
 
 ```sh
 croche development-keys create --project PROJECT_ID --dotenv-file local.properties --json
