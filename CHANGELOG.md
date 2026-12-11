@@ -2,6 +2,8 @@
 
 ## 0.8.0
 
+The SDK, CLI, and React Native npm packages are available at 0.8.0 today. Native Kotlin/Android and Swift 0.8.0 will follow. Until then, native apps stay on 0.7.2.
+
 - **Breaking: amounts are in credits.** A credit is Croche's charge unit and has no currency. These now count credits:
   - every public `cost`: the `turn` event, an agent `tool` event, a `decide()` result and a `runTool()` result;
   - `croche.allowance.set(limit)`: the same call and type, but `limit` is now credits per UTC day, not USD. An app that still calls `allowance.set(5)` now allows 5 credits a day, 1,500× less than $5 at the published rate of 1,500 credits per USD. A limit your app stored on 0.7.x carries over at 1,500 credits per USD; set it again in credits to change it. `limit` now takes at most six decimal places (one micro-credit), where 0.7.x took nine: a value with seven or more is refused with `invalid_input`, and a 0.7.x limit stored with seven or more refuses every paid call with `invalid_input`, naming the stored limit, until `allowance.set` sets it again.
