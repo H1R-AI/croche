@@ -67,14 +67,14 @@ A listed model still needs project access and support for the selected input and
 most 3 MiB each and 6 MiB together. A model that takes fewer is refused before anything is
 bought, with `invalid_input`. Each model's limit and guide below come from the `tool_models`
 rows and the `guides` section of Croche's models data, where each line also names its source.
-Every guide line is marked stated (the provider or tool documentation says it), measured (a
-Croche receipt shows it) or inferred.
+Every guide line is marked stated (the model or tool documentation says it), measured (a
+Croche receipt shows it) or inferred. See the [image generation guide](https://docs.croche.ai/guides/images/)
+for pricing in credits. For an actual call, read its charge in Studio Logs.
 
 ### `google/gemini-3.1-flash-image`
 
 - Reference images: the provider takes 14; Croche sends at most 4.
 - Keeps up to 4 characters consistent and up to 10 object images in one request. (stated)
-- Reference images are billed as prompt tokens; one reference measured about $0.00056. (measured)
 - Give each character its own reference image with one person in it: a full-length view and a large face close-up, on a plain light background, lit evenly from the front. (inferred)
 - Keep the face large in the reference: a face filling less than about 20% of the frame gives the model little detail to anchor to. (inferred)
 - Name each reference by its order and role in the prompt, for example 'the man in image 1' or 'the style of image 4', and say what to ignore in it. (inferred)
@@ -109,7 +109,6 @@ Croche receipt shows it) or inferred.
 ### `bytedance-seed/seedream-5-0-flash`
 
 - Reference images: the provider takes 14; Croche sends at most 4.
-- Reference images are not billed ($0 per input image). (stated)
 - Give each character its own reference image with one person in it: a full-length view and a large face close-up, on a plain light background, lit evenly from the front. (inferred)
 - Keep the face large in the reference: a face filling less than about 20% of the frame gives the model little detail to anchor to. (inferred)
 - Name each reference by its order and role in the prompt, for example 'the man in image 1' or 'the style of image 4', and say what to ignore in it. (inferred)
@@ -127,7 +126,6 @@ Croche receipt shows it) or inferred.
 ### `bytedance-seed/seedream-5-5`
 
 - Reference images: the provider takes 10; Croche sends at most 4.
-- Each reference image is billed $0.008 on top of the output image. (stated)
 - Give each character its own reference image with one person in it: a full-length view and a large face close-up, on a plain light background, lit evenly from the front. (inferred)
 - Keep the face large in the reference: a face filling less than about 20% of the frame gives the model little detail to anchor to. (inferred)
 - Name each reference by its order and role in the prompt, for example 'the man in image 1' or 'the style of image 4', and say what to ignore in it. (inferred)
