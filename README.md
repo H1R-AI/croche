@@ -95,6 +95,12 @@ over automatically. See [Upgrading from 0.7](CHANGELOG.md#upgrading-from-07).
    }
    ```
 
+   Enable AndroidX in the project's `gradle.properties`:
+
+   ```properties
+   android.useAndroidX=true
+   ```
+
    Commit your project’s lockfiles to pin the resolved dependencies.
 
    With an invite, sign in to [Studio](https://studio.croche.ai) and create a
