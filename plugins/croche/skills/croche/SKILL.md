@@ -55,11 +55,12 @@ croche auth status --json
 Capture authentication JSON privately and keep only the status, required scope and the
 Studio URL reported by the CLI (`studio_url` or `error.details.studio_url`). Never guess a host.
 Do not run `croche login` with a user secret. The user runs it in their terminal and
-approves the project in Studio. If they choose an account key, they type it at the hidden prompt.
+approves access to their Croche account in Studio. If they choose an account key,
+they type it at the hidden prompt.
 
 ### Empty repo
 
-> What should this app do, and which platform should it use? If you need to sign in, open the Studio URL from the CLI, enter your invite code if asked, create or choose the project, and run `croche login`.
+> What should this app do, and which platform should it use? If you need to sign in, run `croche login`, open the Studio URL from the CLI, enter your invite code if asked, and approve access to your account.
 
 Omit any already answered part.
 
@@ -67,22 +68,23 @@ Omit any already answered part.
 
 Keep the app's platform, purpose and project when possible. If sign-in is needed, the user
 can choose the browser on this computer or run `croche login --device` in a remote
-terminal and enter its code in the Studio activation page. Approval binds the CLI
-session to the selected project. Use `croche login --device --resume` to resume a pending
+terminal and enter its code in the Studio activation page to approve account
+access. Use `croche login --device --resume` to resume a pending
 approval. Use the croche-cli skill for project setup and authentication details.
 
 ## After approval
 
-Re-check `croche auth status --json`. Select the approved project. An account-level
-login with permission can create a project using `croche projects create --name "My app" --json`.
-A project-bound session uses its existing project. Put the public project key in
-app config. With a browser or device-code login, use the development key the
-user creates in Studio and saves privately for the app. With an account-key
-login authorized to create development keys, write the key by file:
+Re-check `croche auth status --json`. When setting up the app, reuse its existing
+project or create one with `croche projects create --name "My app" --json`.
+Put the project's public key in app config. If the CLI login can issue development
+keys, write the key to a private file:
 
 ```sh
 croche development-keys create --project PROJECT_ID --json
 ```
+
+If the CLI login lacks that permission, use the development key the user creates
+in Studio and saves privately for the app.
 
 Verify the private file exists and contains `CROCHE_DEVELOPMENT_KEY`; report only
 presence/length. Never print **any part of a key**, commit private files or put a secret
