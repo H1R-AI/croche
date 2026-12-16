@@ -15,10 +15,10 @@ npm install @h1r-ai/croche@latest
 
 Use the SDK and CLI release matching the 0.8 API.
 
-After `croche login` and project approval, use the public project key. With a
-browser or device-code login, the user creates a development key in Studio and
-saves it into the private `.env` file. With an authorized account-key login, use
-`croche development-keys create` to write the private file without exposing it.
+After account sign-in, reuse or create the app's project and use its public key.
+If the CLI login can issue development keys, use `croche development-keys create`
+to write the private `.env` file without exposing the key. Otherwise, the user
+creates a development key in Studio and saves it into that file.
 Insert the **public** project key into the placeholder below; do not open or print `.env`.
 Do not use the account `CROCHE_ACCOUNT_KEY` as an SDK option. Node requires a `developmentKey` or
 `serverKey` at open; without one, open fails with `invalid_configuration`. Node stores State and

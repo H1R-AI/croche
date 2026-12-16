@@ -19,13 +19,13 @@ npm install --global @h1r-ai/croche-cli@latest
 croche --version
 ```
 
-## Sign in and select a project
+## Sign in to your account
 
 - The user runs `croche login`. **Open a browser on this computer** takes them to
-  Studio, where they verify the code, select a project and approve.
+  Studio, where they verify the code and approve access to their Croche account.
 - For a different device or remote terminal, run `croche login --device`. In
-  Studio's activation page, enter the code shown in the terminal and approve the
-  intended project. Use `croche login --device --resume` before the code expires
+  Studio's activation page, enter the code shown in the terminal and approve account
+  access. Use `croche login --device --resume` before the code expires
   if the process was interrupted.
 - If an account key is needed for account-scope commands, the user chooses **Paste
   an account key** and enters it at the hidden prompt. The user manages Account keys
@@ -34,10 +34,8 @@ croche --version
   and expiry. `croche auth whoami --json` gives identity and Studio location.
   Use the URL reported by the CLI. `croche logout` revokes a CLI session. Studio
   also lists and revokes sessions.
-- A browser or code login is scoped to one approved project. A temporary sign-in
-  has a fixed expiry. The CLI requests project access. Use Studio to create the
-  development key when signed in this way. On `session_project_mismatch`, reconnect
-  to the intended project.
+- A temporary sign-in has a fixed expiry. If an older project-bound session returns
+  `session_project_mismatch`, sign in again for account access.
   On `development_allowance_exhausted`, check the authorized allowance in Studio.
 
 Capture authentication output without spreading identifiers or secrets:
@@ -56,10 +54,11 @@ process.exitCode = authenticated ? 0 : 1;
 
 ## Project and development key
 
-Use the approved project ID. With a browser or device-code login, the user creates
-its development key in Studio and saves it directly to the app’s private key file.
-Use the commands below with an authorized account-key login. Account-scope access
-is required to create a project.
+When setting up an app, reuse its existing project or create one after signing in.
+Use that project's ID for development-key commands. Creating a project requires
+account access. Issuing a development key requires the corresponding permission.
+If the CLI session lacks that permission, the user can create the key in Studio
+and save it directly to the app’s private key file.
 
 ```sh
 croche projects create --name "My app" --json

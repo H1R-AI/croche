@@ -26,9 +26,9 @@ Preserve the app's existing dependencies.
 
 ## One human step; the agent sets up the project
 
-The coding agent installs the CLI with permission. The human signs up at
-the Studio that `croche auth whoami --json` names (`studio_url`, or `error.details.studio_url` before login), approves the project in Studio, and
-runs **`croche login`** privately. Never ask for a key in chat or run login for them. Reuse a
+The coding agent installs the CLI with permission. The human runs **`croche login`**
+privately and approves account access in the Studio named by the CLI. Never ask
+for a key in chat or run login for them. Reuse a
 confirmed login. After the human says done, re-check authentication and the private key file,
 then continue setup and the first authorized live turn in the same turn. Capture CLI JSON
 privately; emit only success/IDs/file paths, never raw output, prefixes or any part of a key.
@@ -48,9 +48,8 @@ The CLI can write its `CROCHE_DEVELOPMENT_KEY` assignment directly to an `.xccon
 not load the CLI's default `.env`. The agent creates the `Config` directory first, verifies the
 file is not tracked by Git, and runs:
 
-Use the command with an authorized account-key login. With a browser or
-device-code login, the user creates the key in Studio and saves it into the
-private file for this platform.
+Use the command if the CLI login can issue development keys. Otherwise, the user
+creates the key in Studio and saves it into the private file for this platform.
 
 ```sh
 croche development-keys create --project PROJECT_ID --dotenv-file Config/Croche.Debug.xcconfig --json
