@@ -25,6 +25,30 @@ model. Without a bound `model`, Croche uses its default image model. Take model 
 `size` values from the guide's table; a `size` the model doesn't offer is refused before
 anything is bought.
 
+### Image prices
+
+Image output prices in credits per generated image:
+
+| Model ID | `small` (1K) | `medium` (2K) |
+| --- | ---: | ---: |
+| `google/gemini-3.1-flash-image` | 110 | 165 |
+| `google/gemini-nano-banana-2.1` | 75 | 100 |
+| `bytedance-seed/seedream-5-0-flash` | 30 | 30 |
+| `bytedance-seed/seedream-5-5` | 35 | 60 |
+| `google/gemini-3-pro-image` | 220 | 220 |
+| `black-forest-labs/flux-3-image-klein` | 15 | 25 |
+| `tencent/hy-image-v3.5-preview` | 40 | 40 |
+
+For `google/gemini-3.1-flash-lite-image` and `google/gemini-2.5-flash-image`,
+omit `size`. They charge **47,925 credits per million image output tokens**,
+without a fixed price per image. A 1K image using about 1,120 output tokens
+works out to about 54 credits, before text charges.
+
+The table gives image output prices. Input and other priced tokens can add to
+the total. Seedream 5.5 adds 15 credits per reference image. For example, a
+1K Gemini 3.1 Flash Image call with a short prompt cost 110.1 credits.
+Check the call's `cost` in credits and treat `null` as unavailable.
+
 **From an app button**, call `runTool` with the command key `image.generate` and an ID:
 
 ```ts
@@ -64,9 +88,11 @@ export async function drawScene(croche: Croche, sceneId: string, prompt: string,
   `invalid_input` before anything is bought.
 - References count in the ID's identity: the same ID with other, reordered or no references is
   `idempotency_conflict`. After `interrupted` or `outcome_unknown`, call again with a new ID.
-- References go to the image provider for that call and are billed at the model's input rate;
+- References are used for that call. Applicable charges depend on the model;
   Croche does not store them. Send only images the app may share.
 - Every offered model accepts references. Gemini 2.5 Flash Image accepts at most three.
+- Swift: `runTool(_:args:id:references:)`. Kotlin: `runTool(name, args, id, references)`. Each takes
+  `ImageInput`s made from bytes, in order; a URI `ImageInput` is refused with `invalid_input`.
 
 **From the agent**, the image arrives on the `tool` event. When `status` is `completed`,
 `outputs.attachments` lists the image IDs, and `cost` is that call's charge. Call this handler from

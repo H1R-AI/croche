@@ -9,20 +9,28 @@ not live in the config bundle or Cloud patch.
 ```ts
 import { defineTool, ToolError, type Json } from '@h1r-ai/croche';
 
-export function inventoryTool(load: (sku: string, signal: AbortSignal) => Promise<Json>) {
+export function inventoryTool(load: (sku: string, signal: AbortSignal) => Promise<Json | undefined>) {
+  const stock = { key: 'inventory_stock', summary: 'Find stock for one product', reads: true,
+    positionals: [{ name: 'sku', type: 'string', required: true }] };
   return defineTool({
     manifestVersion: 1, name: 'inventory', summary: 'Look up product stock',
-    commands: [{ key: 'inventory_stock', summary: 'Find stock for one product',
-      positionals: [{ name: 'sku', type: 'string', required: true }] }],
+    commands: [stock],
   }, async (call, ctx) => {
     if (typeof call.args.sku !== 'string') throw new ToolError('A product SKU is required.');
-    return load(call.args.sku, ctx.signal);
+    return (await load(call.args.sku, ctx.signal)) ?? 'no such product';
   });
 }
 ```
 
 - Command keys are unique across registered tools. For multiple commands, all but
   at most one also need a route `name`. Load the same manifest JSON on every SDK.
+- What a handler returns decides whether the agent replies after it. Return nothing (`undefined`,
+  no return, or `null`) when the agent needs nothing back, as for most saves and changes: when every
+  command in a model response returns nothing and the agent wrote text beside them, that text is the
+  reply, with no further model call. Return content whenever the agent needs it, including “not
+  found” (`return order ?? 'no such order'`): any other JSON (`false`, `0`, `''`, `[]`, `{}` included)
+  or a `toolResult`. Content, a `ToolError` or a failure lets the agent answer after the result.
+- Set `reads: true` on a command that changes nothing; Core leaves it out of the action record.
 - Select registered tools in `agent(id, {tools:[...]})`. Entries are names or
   `{tool, commands?, bind?, guide?}`. Omitted/null/`'all'` selects all; `[]` none.
 - A registration may be `{tool:definition, bind:{tenant}}`. An agent's bind
@@ -41,8 +49,10 @@ export function inventoryTool(load: (sku: string, signal: AbortSignal) => Promis
 
 Croche's built-in tools need no handler: `tools.webSearch` ([web-search.md](web-search.md)) and
 `tools.image` ([images-and-decisions.md](images-and-decisions.md)). `croche.runTool(key, args, {id})`
-calls a command directly from app code and keeps only its last call (same ID and arguments return
-that result without buying again).
+calls `image.generate`, `web.search`, or `web.open_reference` directly from app code. App-defined tools
+run through the agent. Core keeps only the last finished call. Reuse its ID with the same command,
+arguments, and reference images to replay the result without buying again. Changing those inputs
+with that ID returns `idempotency_conflict`. Reusing an older ID starts a new purchase.
 
 Verify one successful action and one denied action against authoritative app
 state. Never infer that a business mutation succeeded from the assistant's words.

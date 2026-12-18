@@ -36,28 +36,21 @@ For key checks, presence/length only. The agent creates/reuses the project and o
 
 ```sh
 croche auth whoami --json
-croche projects create --name "My app" --json
+croche projects create --name "My app" --platform ios --json
+croche projects link --project PROJECT_ID --platform ios --json
 ```
 
 Do not request a public project key or SDK development key from the user. The account key
 is only for CLI authentication; it never goes in the app.
 
-## Keep the development key in a private, Debug-only configuration
+## Keep app development settings in Debug
 
-The CLI can write its `CROCHE_DEVELOPMENT_KEY` assignment directly to an `.xcconfig` file; Xcode does
-not load the CLI's default `.env`. The agent creates the `Config` directory first, verifies the
-file is not tracked by Git, and runs:
-
-Use the command if the CLI login can issue development keys. Otherwise, the user
-creates the key in Studio and saves it into the private file for this platform.
-
-```sh
-croche development-keys create --project PROJECT_ID --dotenv-file Config/Croche.Debug.xcconfig --json
-```
-
-Use the project ID returned above. The CLI prints metadata only and adds the destination to
-`.gitignore`; verify the ignore rule and owner-only file permissions without reading or printing
-the key. Never use secret-print output or force-overwrite an existing key without consent.
+Use `create` for a new project or `link` for an existing one. With the `development_keys` scope,
+both commands save settings to the private, git-ignored `Config/Croche.Debug.xcconfig` file.
+Otherwise, ask the user to create a development key in Studio and save it directly
+to this file.
+Use `--dotenv-file PATH` if the app's Debug build loads a different file.
+Preserve existing settings and check file protection without displaying its contents.
 
 Wire this up in the app's existing Xcode project:
 

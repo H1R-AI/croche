@@ -27,6 +27,20 @@ Render by message ID; `inReplyTo` correlates a terminal reply to its receipt.
 An unrelated `message.end` is not completion of this request. Check final status,
 not only nonempty text. A send may yield several replies and later tool results.
 
+### Show progress during context summaries
+
+In your existing subscription, show “Summarizing conversation…” when a live
+`state` event reports `status: 'running'` and `activity: 'summary'`. Clear or
+replace that label when the state changes. Use `message.delta` for reply text
+and keep the same completion handling. A `turn` with `purpose: 'summary'`
+records the summary call and its cost after the work.
+
+A smaller `context.turnTokens` target can reduce input tokens on ordinary
+replies, but it can trigger summaries more often. A larger target can delay
+those summaries while sending more context per call. Try both on a long
+conversation and compare time to first reply text and total credits, including
+summary calls.
+
 The subscription replays recent messages, then a `snapshot`. Request older pages
 with `await subscription.history({limit:50, before})`; the result arrives as a
 `page` event. `history` returns no page directly. Handle gaps, `cleared`, and
@@ -95,6 +109,15 @@ restore that opening scope. Omitted/null/`'all'` at open selects all; `[]` none.
 Setters accept a list or `'all'`, not null. Wiki entries are paths/globs or
 `{doc,guide?}`. Tools use names or `{tool,commands?,bind?,guide?}`.
 
+Croche's built-in prompt does not list what the agent can do. Asked "What can
+you help me with?", the agent answers from its instructions and the commands it
+sees: the memory commands when memory is on, the document commands when its
+wiki scope has documents, and the tools in its current scope. It can describe
+them loosely or claim more: the example above, with memory on, may answer
+"reading and updating what's in it, saving notes, looking things up", although
+the document commands only read. State in the instructions what the agent does
+and does not do, and check its answer with the tool scope you ship.
+
 ## Memories, documents and deletion
 
 Memory supports `list()`, `delete(id)`, `clear()` and `enabled(on)`. `list({limit?, cursor?})`
@@ -103,6 +126,24 @@ returns a page `{items, cursor?}` of at most 128: read `.items` and follow `curs
 starts over: it clears the conversation history AND the agent's memories, so a new
 conversation recalls nothing from the old one. Only the `enabled(on)` setting is
 kept. To keep facts across a fresh start, the app must carry them itself.
+
+In a character app, store confirmed scene actions separately from open tasks.
+After an action succeeds, update the app's scene state and include the facts
+as an `app_state` input alongside the next player message:
+
+```ts
+import type { Agent } from '@h1r-ai/croche';
+
+export function continueScene(agent: Agent, id: string, message: string) {
+  return agent.request({id, input: [
+    {type: 'text', kind: 'app_state', text: 'Completed: Iseul put away the observation sheet. Pending: check the telescope.'},
+    {type: 'text', kind: 'user', text: message},
+  ]});
+}
+```
+
+Build that state from confirmed outcomes in the app. Keep character voice in
+the agent's instructions and test it separately from recall of scene facts.
 
 History retention is bounded by bytes. An input can fail with `store_full` if the instance
 cannot fit the new work within its budget. `clearHistory()` clears the whole conversation

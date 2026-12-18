@@ -48,29 +48,23 @@ For key checks, presence/length only. The agent creates/reuses the project and o
 
 ```sh
 croche auth whoami --json
-croche projects create --name "My app" --json
+croche projects create --name "My app" --platform android --json
+croche projects link --project PROJECT_ID --platform android --json
 ```
 
 Do not request a public project key or SDK development key from the user. The account key
 is only for CLI authentication; it never goes in the app.
 
-## Keep the development key in local.properties, Debug only
+## Keep app development settings in Debug
 
-Android does not load the CLI's default `.env`. From the Android project root, verify that
-`local.properties` is git-ignored and not tracked, then have the agent run:
+Use `create` for a new project or `link` for an existing one. With the `development_keys` scope,
+both commands save settings to the private, git-ignored `local.properties` file.
+Otherwise, ask the user to create a development key in Studio and save it directly
+to this file.
+Use `--dotenv-file PATH` if the app's Debug build loads a different file.
+Preserve existing settings and check file protection without displaying its contents.
 
-Use the command if the CLI login can issue development keys. Otherwise, the user
-creates the key in Studio and saves it into the private file for this platform.
-
-```sh
-croche development-keys create --project PROJECT_ID --dotenv-file local.properties --json
-```
-
-Use the project ID returned above. The CLI preserves existing entries such as `sdk.dir` and
-writes `CROCHE_DEVELOPMENT_KEY` without printing its secret. It refuses an existing nonempty key
-unless force is explicitly approved. Never use secret-print output or show the file. Existing
-file permissions are preserved: restrict them to the user without displaying contents; Windows
-file-protection verification is still pending. Git-ignore is not release protection.
+Git-ignore is not release protection.
 
 In `app/build.gradle.kts`, load the private setting into the **Debug build type only** and use an
 empty value for **Release**. Merge this with existing configuration rather than replacing it:
