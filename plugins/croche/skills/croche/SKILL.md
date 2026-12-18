@@ -44,8 +44,18 @@ An explicit platform in the prompt wins. Otherwise infer it from the repository.
 | `build.gradle` or `build.gradle.kts` with the Android plugin | Kotlin (Android) |
 | `vite`, `express` or `next` in `package.json` | Web (Node backend) |
 
-Ask only what is unresolved in one combined request, not a separate round. Install
-the matching CLI with permission if needed.
+Ask only what is unresolved in one combined request, not a separate round.
+
+**In Croche Code**, use the built-in `croche_setup` tool for app setup. Skip the
+CLI installation, login and key instructions below. Ask only for missing app
+choices. The user enters the displayed code in Studio to approve their account.
+The tool creates or reuses this folder's project. The tool returns its public
+project key for app config and the path to a private server environment file.
+Load that file with Node's `--env-file` option. Never read, print, commit or
+bundle it. If setup is unavailable or declined, stop setup without asking for
+credentials. Continue at **Build the first turn** after approval.
+
+In other hosts, install the matching CLI with permission if needed.
 
 ```sh
 npm install --global @h1r-ai/croche-cli@latest
@@ -74,17 +84,20 @@ approval. Use the croche-cli skill for project setup and authentication details.
 
 ## After approval
 
-Re-check `croche auth status --json`. When setting up the app, reuse its existing
-project or create one with `croche projects create --name "My app" --json`.
-Put the project's public key in app config. If the CLI login can issue development
-keys, write the key to a private file:
+Re-check `croche auth status --json`. From the app root, choose the command for
+its project:
 
 ```sh
-croche development-keys create --project PROJECT_ID --json
+croche projects create --name "My app" --json
+croche projects link --project PROJECT_ID --json
 ```
 
-If the CLI login lacks that permission, use the development key the user creates
-in Studio and saves privately for the app.
+Use `create` for a new project or `link` to reuse an existing one. The CLI saves
+the local development settings as part of setup. Put the project's public key
+from `data.project.public_key` in app config. For native apps, follow the platform
+guide for the Debug-only destination and build wiring. If the CLI login lacks the
+`development_keys` scope, ask the user to create a development key in Studio and
+save it directly to the app’s private file.
 
 Verify the private file exists and contains `CROCHE_DEVELOPMENT_KEY`; report only
 presence/length. Never print **any part of a key**, commit private files or put a secret

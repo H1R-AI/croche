@@ -37,8 +37,9 @@ const result = await agent.request({ id: messageId, input: [{ type: 'text', text
 ```
 
 The variables above are app inputs, not new SDK helpers. You obtain the public project key
-from project creation and the SDK development key through the CLI file-writing workflow;
-the user only runs the signup/account-key/login step. Neither the CLI-created `.env` nor
+from project setup. Use `croche projects create --platform react-native` for a new project
+or `croche projects link --platform react-native --project PROJECT_ID` for an existing one.
+Neither the CLI-created `.env` nor
 `process.env.CROCHE_DEVELOPMENT_KEY` automatically populates a React Native app. Inspect the existing
 build configuration and use the [dependency-free Development key recipe](rn-development-key.md):
 a generated, ignored module plus a Babel Release swap, not a loader dependency.

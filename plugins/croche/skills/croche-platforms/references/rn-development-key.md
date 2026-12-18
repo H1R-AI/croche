@@ -58,9 +58,9 @@ too; without a `.env` it writes `undefined`:
 import { Croche } from '@h1r-ai/croche-react-native';
 import { developmentKey } from './croche-dev-key.generated';
 
-// Debug: no key means `croche development-keys create` has not run, or Metro started before it did.
+// Debug: no key means project setup has not run, or Metro started before it did.
 if (__DEV__ && !developmentKey) {
-  throw new Error('No Croche development key: run `croche development-keys create`, then restart Metro.');
+  throw new Error('No Croche development value: run croche projects link --project PROJECT_ID, then restart Metro.');
 }
 const croche = await Croche.open({
   projectKey: publicProjectKey,
@@ -71,8 +71,10 @@ const croche = await Croche.open({
 
 ## 3. Agent workflow
 
-1. `croche development-keys create --project PROJECT_ID --json`, run from the app root. It writes
-   `./.env` with mode 0600 and git-ignores it; use the default output path.
+1. From the app root, use `croche projects create --name "My app" --platform react-native --json` or
+   `croche projects link --project PROJECT_ID --platform react-native --json`. With the `development_keys` scope this
+   writes the private, git-ignored `./.env`. Otherwise, ask the user to create a
+   development key in Studio and save it directly to that file.
 2. `node scripts/croche-dev-key.mjs`. It prints `development key written`, never the key.
 3. Start Metro, build and launch Debug on the simulator, then verify a real first turn.
 4. Release proof. Do not ship a build unless this passes:

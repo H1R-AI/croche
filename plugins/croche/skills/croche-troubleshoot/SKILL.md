@@ -28,6 +28,7 @@ Tell the user where to act, then retry once only after the cause changes and ret
 | `development_allowance_exhausted` | The Studio development allowance is exhausted. | “Check account → Billing → Studio plan for the allowance shown. Check the reset and any cap shared by the active CLI session.” |
 | `project_budget_exhausted` | Read project budget and app access status. | “Check Manage → Budget & limits. Only change the budget if that is your intended spending decision.” |
 | `unverified_allowance_exhausted` | The allowance for installs without platform proof is exhausted. | “Check Manage → App verification and Budget & limits. Another install/key is not a reset; completing the proper app-verification path is a separate release task.” |
+| `paid_calls_busy` | This user has 256 paid calls in flight in this store. Retry when one finishes. | “Please wait for a running call to finish and try again.” |
 | `gateway_unavailable` | Model access is unavailable. Check Studio project status; wait for sync before one authorized retry. | “Croche could not run the model right now. If it persists, send support the redacted error code, project ID and time.” Do not ask for another kind of model-service credential. |
 | `human_session_required` | This action requires the signed-in human. | “Please complete this in Studio.” Do not try a different credential or endpoint to bypass approval. |
 | `draft_conflict` | Preserve the local edit; fetch the latest draft into another file, compare and reconcile. | “Someone changed the draft. I will show the difference before saving the combined edit.” |
@@ -40,7 +41,8 @@ Tell the user where to act, then retry once only after the cause changes and ret
 
 ## Development-key setup failures
 
-Verify the CLI error code. Keep secret output private.
+Pass `--json` on the original command and check `error.code` privately. If you only
+have a plain error, do not repeat key creation just to get JSON.
 
 - `tracked_env_file`: choose an untracked, ignored destination; do not write into source control.
 - `development_key_exists`: no key was issued; preserve the existing value. `--force` needs explicit
@@ -69,8 +71,10 @@ login does not supply SDK values. A missing SDK variable is not a reason to requ
   A missing translation uses the base unchanged. Read `croche-config` before changing defaults.
 - **No Studio activity:** development turns appear in **Monitoring → Logs**, not Activity;
   allow reporting time and choose the development usage filter.
-- **Tool says it will check but never answers:** confirm the read-only command has `reads: true`.
-  Validate handler output; do not mock the action and report success.
+- **Tool says it will check but never answers:** the handler returned nothing (`undefined`, no return,
+  or `null`), so the text beside the command was the reply. Return what the agent needs, including
+  “not found” (`return order ?? 'no such order'`). Validate handler output; do not mock the action
+  and report success.
 - **Timed-out mutation:** an effect may already exist. Inspect the result/app state before any
   resend. Keep the original input ID and payload for delivery retry; a new ID can duplicate work.
 
