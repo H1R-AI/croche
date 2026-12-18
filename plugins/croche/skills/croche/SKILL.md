@@ -44,8 +44,18 @@ An explicit platform in the prompt wins. Otherwise infer it from the repository.
 | `build.gradle` or `build.gradle.kts` with the Android plugin | Kotlin (Android) |
 | `vite`, `express` or `next` in `package.json` | Web (Node backend) |
 
-Ask only what is unresolved in one combined request, not a separate round. Install
-the matching CLI with permission if needed.
+Ask only what is unresolved in one combined request, not a separate round.
+
+**In Croche Code**, use the built-in `croche_setup` tool for app setup. Skip the
+CLI installation, login and key instructions below. Ask only for missing app
+choices. The user enters the displayed code in Studio to approve their account.
+The tool creates or reuses this folder's project. The tool returns its public
+project key for app config and the path to a private server environment file.
+Load that file with Node's `--env-file` option. Never read, print, commit or
+bundle it. If setup is unavailable or declined, stop setup without asking for
+credentials. Continue at **Build the first turn** after approval.
+
+In other hosts, install the matching CLI with permission if needed.
 
 ```sh
 npm install --global @h1r-ai/croche-cli@latest
