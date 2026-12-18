@@ -69,9 +69,10 @@ A listed model still needs project access and support for the selected input and
 most 3 MiB each and 6 MiB together. A model that takes fewer is refused before anything is
 bought, with `invalid_input`. Each model's limit and guide below come from the `tool_models`
 rows and the `guides` section of Croche's models data, where each line also names its source.
-Every guide line is marked stated (the provider or tool documentation says it), measured (a
-Croche receipt shows it) or inferred.
-Read the image tool's `cost` and `costStatus` for its charge in credits.
+Every guide line is marked stated (the model or tool documentation says it), measured (a
+Croche receipt shows it) or inferred. See the [image generation guide](https://docs.croche.ai/guides/images/)
+for pricing in credits. Read the image tool's `cost` and `costStatus` for its charge in credits,
+or check the recorded charge in Studio Logs.
 
 ### `google/gemini-3.1-flash-image`
 

@@ -2,8 +2,8 @@
 
 # Image generation and decision agents
 
-Both are built into Croche and billed to the app's credits. Neither needs an app handler or a
-separate provider API key. Full guides: [Image generation](https://docs.croche.ai/guides/images/)
+Both are built into Croche and billed in credits. Register the built-in tools and use your
+Croche app credentials. Full guides: [Image generation](https://docs.croche.ai/guides/images/)
 and [Decision agents](https://docs.croche.ai/concepts/decisions/).
 
 ## Image generation
