@@ -7,9 +7,9 @@ support or a successful Windows run without executing there.
 
 Call plain `croche` in PowerShell. If PowerShell refuses it because running scripts is disabled
 (npm's `croche.ps1`), the human runs **`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`**
-once, as part of the login request; you never change the execution policy yourself. After you
-install the CLI, the user runs **`croche login`** in their private terminal; you never run it or see their key. No
-PowerShell environment assignment is needed for onboarding. Login remains pending verification.
+once, as part of the login request; you never change the execution policy yourself. Follow
+the sign-in steps in the Croche skill: you run the device sign-in, and the person approves the link.
+PowerShell onboarding remains pending verification.
 
 Capture authentication output without displaying prefixes; report only a boolean:
 
