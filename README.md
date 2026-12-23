@@ -30,11 +30,16 @@ TypeScript web backends, React Native, Swift and Kotlin/Android.
 and pass per-user allowances in credits. Limits already stored by your app carry
 over automatically. See [Upgrading from 0.7](CHANGELOG.md#upgrading-from-07).
 
-## Install in 3 steps
+## Start with one line
+
+Send this to your coding agent, for example Claude Code or Codex. It installs
+what it needs, builds the app and shows you a link to approve the sign-in.
 
 ```text
 https://github.com/H1R-AI/croche make a chat app with this
 ```
+
+## Install in 3 steps
 
 1. **Install the plugin for your coding agent.**
 
