@@ -31,12 +31,11 @@ croche --version
   log or another tool. The result is an ordinary login (30 days without
   use, 90 days at most) that the person can sign out under Signed-in devices. Run later commands
   with the same prefix.
-- The user runs `croche login`. **Open a browser on this computer** takes them to
-  Studio, where they verify the code and approve access to their Croche account.
-- For a different device or remote terminal, run `croche login --device`. In
-  Studio's activation page, enter the code shown in the terminal and approve account
-  access. Use `croche login --device --resume` before the code expires
-  if the process was interrupted.
+- The agent runs device sign-in on the workspace that needs it. In a web or remote
+  session follow the first-reply sign-in steps in the Croche skill. Show the
+  approval link and code before waiting for the person. Then run
+  `croche login --device --resume` from the same home. In a local terminal,
+  `croche login` can also open Studio on this computer for the person to approve.
 - To use an account key, the user chooses **Paste
   an account key** and enters it at the hidden prompt. The user manages Account keys
   in Studio. Do not collect a secret, pass it as a command argument or paste it into chat.

@@ -7,6 +7,8 @@ description: Build or verify an AI app with Croche. Trigger on "use Croche", "bu
 
 # Build with Croche
 
+For a first working reply from a one-line app request, follow [Build an app with Croche](references/start.md).
+
 Upgrading an app built on 0.7? Open [the migration guide](MIGRATION-0.7-to-0.8.md).
 
 ## Plugin installation, only if needed
@@ -64,23 +66,15 @@ croche auth status --json
 
 Capture authentication JSON privately and keep only the status, required scope and the
 Studio URL reported by the CLI (`studio_url` or `error.details.studio_url`). Never guess a host.
-Do not run `croche login` with a user secret. The user runs it in their terminal and
-approves access to their Croche account in Studio. If they choose an account key,
-they type it at the hidden prompt.
+Do not run `croche login` with a user secret. Follow the [first-reply sign-in steps](references/start.md#2-sign-in-when-needed): the agent runs the CLI, and the person opens the displayed approval link. If the person chooses an account key in their own terminal, they type it at the hidden prompt.
 
 ### Empty repo
 
-> What should this app do, and which platform should it use? If you need to sign in, run `croche login`, open the Studio URL from the CLI, enter your invite code if asked, and approve access to your account.
-
-Omit any already answered part.
+Infer the platform from the request. A chat app with no platform specified starts as a web app with a Node backend. Ask only for a choice that blocks the work. Omit any already answered part.
 
 ### Existing app
 
-Keep the app's platform, purpose and project when possible. If sign-in is needed, the user
-can choose the browser on this computer or run `croche login --device` in a remote
-terminal and enter its code in the Studio activation page to approve account
-access. Use `croche login --device --resume` to resume a pending
-approval. Use the croche-cli skill for project setup and authentication details.
+Keep the app's platform, purpose and project when possible. In a remote or web session, the agent starts device sign-in and uses `croche login --device --resume` after approval. Keep sign-in and project commands in the same environment. Use the croche-cli skill for project setup and authentication details.
 
 ## After approval
 

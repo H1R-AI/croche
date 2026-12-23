@@ -1,3 +1,5 @@
+**Coding agents: [build and verify the first Croche reply](plugins/croche/skills/croche/references/start.md) before opening other guides.**
+
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/croche-logo-dark.svg">
@@ -21,7 +23,7 @@
 invited developers; [request access](https://croche.ai/en#waitlist)
 ([Korean](https://croche.ai/#waitlist)).
 
-This is Croche’s developer home and coding-agent marketplace. Croche 0.8.0 supports
+This is Croche’s developer home and coding-agent marketplace. Croche 0.8.1 supports
 TypeScript web backends, React Native, Swift and Kotlin/Android.
 
 **Upgrading from 0.7?** Croche 0.8 reports costs in credits. Update cost labels
@@ -29,6 +31,10 @@ and pass per-user allowances in credits. Limits already stored by your app carry
 over automatically. See [Upgrading from 0.7](CHANGELOG.md#upgrading-from-07).
 
 ## Install in 3 steps
+
+```text
+https://github.com/H1R-AI/croche make a chat app with this
+```
 
 1. **Install the plugin for your coding agent.**
 
@@ -54,26 +60,26 @@ over automatically. See [Upgrading from 0.7](CHANGELOG.md#upgrading-from-07).
    for the CLI, the Node SDK and these examples. Choose the SDK for your app:
 
    ```sh
-   npm install @h1r-ai/croche@0.8.0
+   npm install @h1r-ai/croche@0.8.1
    # React Native apps install both:
-   npm install @h1r-ai/croche@0.8.0 @h1r-ai/croche-react-native@0.8.0
-   npm install --global @h1r-ai/croche-cli@0.8.0
+   npm install @h1r-ai/croche@0.8.1 @h1r-ai/croche-react-native@0.8.1
+   npm install --global @h1r-ai/croche-cli@0.8.1
    ```
 
    Without a global CLI install, run
-   `npx --package @h1r-ai/croche-cli@0.8.0 croche <command>` instead. For example,
-   the user can run `npx --package @h1r-ai/croche-cli@0.8.0 croche login`.
+   `npx --package @h1r-ai/croche-cli@0.8.1 croche <command>` instead. For example,
+   the user can run `npx --package @h1r-ai/croche-cli@0.8.1 croche login`.
    In Windows PowerShell, run this once, then use plain `croche` and `npx`:
 
    ```powershell
    Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
    ```
 
-   Native Swift: choose **Up to Next Minor Version** from **0.8.0** in Xcode,
+   Native Swift: choose **Up to Next Minor Version** from **0.8.1** in Xcode,
    or add this dependency in `Package.swift`:
 
    ```swift
-   .package(url: "https://github.com/H1R-AI/croche-swift", .upToNextMinor(from: "0.8.0"))
+   .package(url: "https://github.com/H1R-AI/croche-swift", .upToNextMinor(from: "0.8.1"))
    ```
 
    Native Kotlin: add the Maven repository to the existing
@@ -91,7 +97,7 @@ over automatically. See [Upgrading from 0.7](CHANGELOG.md#upgrading-from-07).
    }
    // app/build.gradle.kts
    dependencies {
-       implementation("ai.croche:croche-android:0.8.0")
+       implementation("ai.croche:croche-android:0.8.1")
    }
    ```
 
