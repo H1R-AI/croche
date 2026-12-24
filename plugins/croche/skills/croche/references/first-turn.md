@@ -45,14 +45,18 @@ const croche = await Croche.open({
 });
 try {
   const agent = await croche.agent('helper');
-  const text = 'Hello! What can you do?';
-  const result = await agent.request({ id: randomUUID(), input: [{ type: 'text', text }] });
+  const result = await agent.request({ id: randomUUID(), input: [{ type: 'text', text: 'Hello! What can you do?' }] });
+  // Text shown beside a memory save can be the whole answer. It is linked to no request.
   const answer = result.messages.findLast(m => m.inReplyTo.includes(result.id))
     ?? result.messages.findLast(m => m.status === 'completed' && !m.inReplyTo.length);
   if (result.status !== 'answered' || result.gap || !answer?.text?.trim()) {
-    throw new Error(result.error?.message ?? `No complete reply (${result.status}).`);
+    const error = result.error;
+    console.error('First turn did not complete:', result.status,
+      error ? `${error.code}: ${error.message}` : 'no_reply');
+    process.exitCode = 1;
+  } else {
+    console.log(answer.text);
   }
-  console.log(answer.text);
 } finally {
   await croche.close();
 }

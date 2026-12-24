@@ -19,6 +19,7 @@ export async function connect({ projectKey, developmentKey, user, dataDir, store
     const agent = await croche.agent('dori');
     return { close: () => croche.close(), async send(input) {
       const result = await agent.request({ id: randomUUID(), input });
+      // Text shown beside a memory save can be the whole answer. It is linked to no request.
       const answer = result.messages.findLast(m => m.inReplyTo.includes(result.id))
         ?? result.messages.findLast(m => m.status === 'completed' && !m.inReplyTo.length);
       if (result.status !== 'answered' || result.gap || !answer?.text?.trim()) {

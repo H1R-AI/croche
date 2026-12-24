@@ -84,7 +84,11 @@ const croche = await Croche.open({
 const agent = await croche.agent('helper');
 
 async function reply(text) {
-  const result = await agent.request({ id: randomUUID(), input: [{ type: 'text', text }] });
+  const result = await agent.request({
+    id: randomUUID(),
+    input: [{ type: 'text', text }],
+  });
+  // Text shown beside a memory save can be the whole answer. It is linked to no request.
   const answer = result.messages.findLast(m => m.inReplyTo.includes(result.id))
     ?? result.messages.findLast(m => m.status === 'completed' && !m.inReplyTo.length);
   if (result.status !== 'answered' || result.gap || !answer?.text?.trim()) {
@@ -96,8 +100,9 @@ async function reply(text) {
 
 For a web chat, send a same-origin POST from the browser to a Node handler that
 calls `reply`. Return the reply as JSON and render its text. With a development
-key, bind the sample server to `127.0.0.1`. A terminal app can call `reply`
-directly and close Croche when it finishes.
+key, listen on `127.0.0.1` only, for example `server.listen(3000, '127.0.0.1')`,
+or use the tool's private preview. A terminal app can call `reply` directly and
+close Croche when it finishes.
 
 The same agent instance keeps the conversation across requests. If the app
 needs separate conversations, use `await croche.agent('helper', { instance: { id: chatId } })`
