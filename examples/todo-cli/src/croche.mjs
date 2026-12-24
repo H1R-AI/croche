@@ -18,10 +18,13 @@ export async function connect({ projectKey, developmentKey, user, dataDir, store
   try {
     const agent = await croche.agent('dori');
     return { close: () => croche.close(), async send(input) {
-      const result = await agent.request({ id: randomUUID(), input }); // One send; waits for its answer.
-      const reply = result.messages.findLast(m => m.inReplyTo.includes(result.id));
-      if (result.status !== 'answered' || reply?.status !== 'completed' || !reply.text?.trim()) throw new Error('Incomplete reply.');
-      return reply.text;
+      const result = await agent.request({ id: randomUUID(), input });
+      const answer = result.messages.findLast(m => m.inReplyTo.includes(result.id))
+        ?? result.messages.findLast(m => m.status === 'completed' && !m.inReplyTo.length);
+      if (result.status !== 'answered' || result.gap || !answer?.text?.trim()) {
+        throw new Error(result.error?.message ?? `No complete reply (${result.status}).`);
+      }
+      return answer.text;
     } };
   } catch (error) { await croche.close(); throw error; }
 }

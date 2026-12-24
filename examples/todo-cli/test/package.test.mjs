@@ -13,7 +13,7 @@ test('package pins SDK 0.8.0, uses native env loading and ignores credentials/da
   for (const name of ['.env', '.env.*', '!.env.example', '.data/']) assert.ok(ignored.includes(name));
   const sample = readFileSync(join(root, '.env.example'), 'utf8');
   for (const line of sample.split('\n').filter(l => l.startsWith('CROCHE_'))) assert.ok(line.endsWith('='));
-  assert.equal(readFileSync(join(root, 'src/croche.mjs'), 'utf8').trim().split('\n').length, 27);
+  assert.equal(readFileSync(join(root, 'src/croche.mjs'), 'utf8').trim().split('\n').length, 30);
 });
 test('no real credentials, internal endpoints or retired SDK names in example source', () => {
   const retired = ['debug' + 'Token', 'debug' + 'Key', 'DEBUG' + '_KEY', 'debug' + '-keys', 'File' + 'Storage', ['CROCHE', 'CLOUD', 'URL'].join('_'), 'cloud' + 'Url'];

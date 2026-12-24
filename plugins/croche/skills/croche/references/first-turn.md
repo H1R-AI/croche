@@ -45,17 +45,14 @@ const croche = await Croche.open({
 });
 try {
   const agent = await croche.agent('helper');
-  const result = await agent.request({ id: randomUUID(), input: [{ type: 'text', text: 'Hello! What can you do?' }] });
-  const replies = result.messages.filter(message => message.inReplyTo.includes(result.id));
-  if (result.status !== 'answered' || result.gap || replies.length === 0 ||
-      replies.some(reply => reply.status !== 'completed' || !reply.text?.trim())) {
-    const error = result.error ?? replies.find(reply => reply.error)?.error;
-    console.error('First turn did not complete:', result.status,
-      error ? `${error.code}: ${error.message}` : 'no_reply');
-    process.exitCode = 1;
-  } else {
-    for (const reply of replies) console.log(reply.text);
+  const text = 'Hello! What can you do?';
+  const result = await agent.request({ id: randomUUID(), input: [{ type: 'text', text }] });
+  const answer = result.messages.findLast(m => m.inReplyTo.includes(result.id))
+    ?? result.messages.findLast(m => m.status === 'completed' && !m.inReplyTo.length);
+  if (result.status !== 'answered' || result.gap || !answer?.text?.trim()) {
+    throw new Error(result.error?.message ?? `No complete reply (${result.status}).`);
   }
+  console.log(answer.text);
 } finally {
   await croche.close();
 }

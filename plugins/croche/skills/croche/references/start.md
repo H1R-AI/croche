@@ -84,22 +84,19 @@ const croche = await Croche.open({
 const agent = await croche.agent('helper');
 
 async function reply(text) {
-  const result = await agent.request({
-    id: randomUUID(),
-    input: [{ type: 'text', text }],
-  });
-  const replies = result.messages.filter(message => message.inReplyTo.includes(result.id));
-  if (result.status !== 'answered' || result.gap || !replies.length ||
-      replies.some(message => message.status !== 'completed' || !message.text?.trim())) {
-    throw new Error('Croche did not complete the reply.');
+  const result = await agent.request({ id: randomUUID(), input: [{ type: 'text', text }] });
+  const answer = result.messages.findLast(m => m.inReplyTo.includes(result.id))
+    ?? result.messages.findLast(m => m.status === 'completed' && !m.inReplyTo.length);
+  if (result.status !== 'answered' || result.gap || !answer?.text?.trim()) {
+    throw new Error(result.error?.message ?? `No complete reply (${result.status}).`);
   }
-  return replies.map(message => message.text).join('\n');
+  return answer.text;
 }
 ```
 
 For a web chat, send a same-origin POST from the browser to a Node handler that
-calls `reply`. Return the reply as JSON and render its text. Use a private
-preview or loopback with a development key. A terminal app can call `reply`
+calls `reply`. Return the reply as JSON and render its text. With a development
+key, bind the sample server to `127.0.0.1`. A terminal app can call `reply`
 directly and close Croche when it finishes.
 
 The same agent instance keeps the conversation across requests. If the app
