@@ -24,6 +24,8 @@ export function observe(agent: Agent) {
 ```
 
 Render by message ID; `inReplyTo` correlates a terminal reply to its receipt.
+Text shown beside commands can be the answer with an empty `inReplyTo`; the
+`answered` input event names it in `answeredBy`.
 An unrelated `message.end` is not completion of this request. Check final status,
 not only nonempty text. A send may yield several replies and later tool results.
 
