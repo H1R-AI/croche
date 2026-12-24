@@ -60,7 +60,7 @@ const server = createServer(async (req, res) => {
     res.writeHead(404).end();
   }
 });
-server.listen(Number(PORT), '127.0.0.1', () => console.log(`http://127.0.0.1:${PORT}`));
+server.listen(Number(PORT), production ? undefined : '127.0.0.1', () => console.log(`http://127.0.0.1:${PORT}`));
 
 const stop = async () => { server.close(); await croche.close(); process.exit(0); };
 process.on('SIGINT', stop);

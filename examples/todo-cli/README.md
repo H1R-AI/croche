@@ -34,7 +34,8 @@ const result = await agent.request({ id: crypto.randomUUID(), input: [{ type: 't
 ```
 
 `request` is the send-and-wait convenience: one input, then its final result; the reply
-is the `message.end` whose `inReplyTo` names that input. `agent.send` instead returns
+is the `message.end` whose `inReplyTo` names that input or, when the agent answers beside
+a command, the last completed message with an empty `inReplyTo`. `agent.send` instead returns
 once the input is accepted, for streaming UIs. The runnable connection checks reply
 status and closes the `Croche`; the tool handler validates current app data.
 

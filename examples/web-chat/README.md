@@ -15,7 +15,7 @@ of server code and one HTML file.
    development key directly to `.env`; add `CROCHE_PROJECT_KEY=` with the public project key, preserving
    the private line. [.env.example](.env.example) lists the field names only. `.env` is
    git-ignored; never print it or commit it.
-3. Run `npm start` (http://localhost:3000). It runs **`node --env-file=.env server.mjs`**,
+3. Run `npm start` (http://127.0.0.1:3000). It runs **`node --env-file=.env server.mjs`**,
    so Node loads the file without printing it; plain `node server.mjs` does not load `.env`.
 
 For a production backend, create a server key in Studio and use this form instead:
