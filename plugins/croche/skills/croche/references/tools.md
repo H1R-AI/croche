@@ -59,8 +59,64 @@ state. Never infer that a business mutation succeeded from the assistant's words
 
 ## Request structured output
 
-`responseFormat` is a send/request option, not a tool result or an open option.
-This example accepts a caller-supplied agent and verifies the returned JSON before use:
+App commands usually do not run when the same request asks for a JSON schema.
+If you need JSON about an action, make a normal request first and build the JSON
+in app code from the handler's recorded result. If the handler fails or no
+successful result is recorded, report that outcome even if the assistant says
+the action succeeded.
+
+This example uses an app-owned store. Implement `createOnce` so creating the
+todo and recording its ID under the input ID happen in the same transaction.
+Register `todoTool(store)` at open and select it for the agent. Use a dedicated
+action input with an app-generated ID.
+
+```ts
+import { defineTool, ToolError, type Agent } from '@h1r-ai/croche';
+
+type TodoReceipt = { id: string };
+type TodoStore = {
+  createOnce(inputId: string, title: string, signal: AbortSignal): Promise<TodoReceipt>;
+  receipt(inputId: string): Promise<TodoReceipt | undefined>;
+};
+
+export function todoTool(store: TodoStore) {
+  return defineTool({
+    manifestVersion: 1, name: 'todo', summary: 'Create a todo',
+    commands: [{
+      key: 'todo_add', name: 'add', summary: 'Create one todo by title',
+      positionals: [{name: 'title', type: 'string', required: true}],
+    }],
+  }, async ({args}, ctx) => {
+    const [inputId] = ctx.causedBy;
+    if (!inputId || ctx.causedBy.length !== 1 || typeof args.title !== 'string') {
+      throw new ToolError('A todo needs one action input and a title.');
+    }
+    return store.createOnce(inputId, args.title, ctx.signal);
+  });
+}
+
+export async function createTodoJson(agent: Agent, store: TodoStore, inputId: string, title: string) {
+  await agent.request({id: inputId, input: [{type: 'text', text: `Create a todo titled ${title}`}]}, {wait: 'idle'});
+  const receipt = await store.receipt(inputId);
+  if (!receipt) throw new Error('No successful todo action was recorded.');
+  return JSON.stringify({id: receipt.id});
+}
+```
+
+A command can commit before the agent finishes its reply. If the request fails
+or is interrupted, check the store for the same input ID before trying the
+action again.
+
+If the model needs to write the JSON, send a separate structured request with
+the recorded receipt in its input. First disable the action with
+`await agent.setTools([])`. This changes the whole agent from the next turn, so
+serialize other requests to that agent until you restore its prior scope in
+`finally`. Use `resetTools()` when the prior scope is the one set at agent open.
+Keep the handler idempotent. A schema checks the ID's type, so compare its value
+with the stored receipt before using the output.
+
+For a request that only needs structured output, pass `responseFormat` to
+`send` or `request`. This example checks the returned JSON before use:
 
 ```ts
 import type { Agent } from '@h1r-ai/croche';

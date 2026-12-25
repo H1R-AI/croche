@@ -1,5 +1,36 @@
 # Release notes
 
+## 0.8.2
+
+### Passive agents
+
+- Open a passive agent with `app.agent(id)` and call `respond()`. Your app runs the requested tools and sends their results back. After a restart, use `pendingToolCalls()` to reconcile unfinished calls with your saved results. Use `models()` to list models the agent can use. Available on Node, Cloudflare Workers, React Native, Swift and Kotlin.
+- Each response contains the text from that round. If you display one reply across several rounds, append each round's text. The final response does not repeat text from earlier rounds.
+- After a stopped or cut-off reply, chat and passive agents keep the question and text already shown so the next reply can use them.
+- After a crash, resending the last interrupted input with the same ID and content returns `status: 'failed'` with `error.code: 'interrupted'`. Croche does not retry the call or repeat finished tools. If a tool round finished, the next new message carries the original question and completed tool results. If the first model call was interrupted, send the question again with a new ID.
+- **Before trying passive agents, back up the store if you may need to roll back.** Once a passive response or pending tool call is saved, older SDKs cannot open that store and return `store_too_new`. Chat-only stores keep their existing format.
+
+Passive agents have been tested in iOS simulators and Android emulators, not yet on physical phones.
+
+### SDK, CLI and plugin
+
+- The CLI and Node SDK use `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY` automatically. For the SDK, use Node 22.21 or later on the Node 22 line, or Node 24.5 or later on the Node 24 line.
+- A Kotlin subscription handler can await `request()` on the same agent without hanging.
+- On Windows, closing the last Croche handle in a Node app releases the store files so the folder can be deleted.
+- The coding-agent plugin guides you through sign-in, setup and a first working reply. The chat examples display the answer when the agent also saves a memory.
+
+### Studio credit notices
+
+- Studio and email notify you when you use 80% or 90% of your production credits since the last top-up or grant, when the balance falls below 1,000 credits, and when your credits are used up.
+
+## 0.8.1
+
+- **The CLI prints human-readable text by default, even when redirected.** Use `--json` in scripts. To save a config patch, use `croche config get --output file`.
+- `croche login` saves the session in the OS keyring when available and uses a private file otherwise.
+- When every tool returns nothing, text the agent already showed beside those calls can be the answer. A lookup should return a value even when it finds nothing, such as `'no such order'`, so the agent can use that result.
+- Inline TypeScript tool definitions accept `reads: true` for commands that change nothing. The command's return value still determines whether the agent answers after it.
+- Android release builds preserve the SDK fields needed for streamed replies when R8 is enabled. Decision requests that run out of credit or budget return a typed error before making a model call.
+
 ## 0.8.0
 
 - **Breaking: amounts are in credits.** A credit is Croche's charge unit and has no currency. These now count credits:
@@ -44,8 +75,8 @@ Each line gives what a 0.7 app does, what happens on 0.8 with no change, and the
 - Studio Logs: a filtered page examines at most 2,000 reports. When a filter matches rarely, the page says how far back it searched, and Next page keeps looking further back. The operations API returns `searched_through` with `has_more` and `next_cursor` for that case.
 - A project's development keys now serve up to 100 active app users, meaning users seen in about the last day. In 0.7.0 the limit was 100 active development devices per account over seven days. At the limit, a new user's registration or a runtime returning after a day idle gets `development_device_limit` (`paused`, HTTP 409). Users already counted can keep working. Use a server key for production app users.
 - Studio, `croche keys development list`, and `croche development-keys` show each development key's `active_users`. The deprecated `installations` alias returns the same count.
-- A model key disabled or deleted at the provider is replaced at the next sync. In 0.7.0, calls could keep failing with `gateway_key_rejected`. A project can replace one such key a day. After that, calls can return `gateway_key_rejected` (`setup`) until the next day. Croche Cloud also finds these keys for runtimes using the 0.7.0 SDK.
-- Calls made with a model key that Croche Cloud has no record of, such as one issued before the 0.7 Cloud move, are now charged to the project and appear in Activity. Previously, their usage was dropped. A retry of the same usage report is charged once.
+- In 0.7.0, calls could keep failing with `gateway_key_rejected`. The next sync now fixes this, once a day per project. After that, calls can return `gateway_key_rejected` (`setup`) until the next day. This also works for apps on the 0.7.0 SDK.
+- After the 0.7 Cloud upgrade, Croche dropped some usage reports, leaving those calls uncharged and missing from Activity. With this fix, affected calls appear in Activity and any charge is applied when Croche accepts the usage report. Croche does not backfill charges from reports it already dropped, and retrying an accepted report does not charge the call again.
 - Studio asks for confirmation before you require platform proof in App verification.
 - React Native apps on Android need `minSdkVersion` 26 or higher. The requirement also applies to 0.7.0 and is now documented in the React Native README.
 

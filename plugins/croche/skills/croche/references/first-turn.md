@@ -3,11 +3,9 @@
 # Node: one real reply
 
 Use for a Node script or the first local check before adding UI. Node.js 22.13+ on macOS/Linux;
-Windows verification pending. For a pinned development bundle, use the main
-Croche skill's local SDK and CLI tarball instructions. Check both versions against
-the bundle and keep its configured dev origin.
+Windows verification pending.
 
-For ordinary public installs, use the SDK version that matches the CLI:
+Use the SDK version that matches the CLI:
 
 ```sh
 npm install @h1r-ai/croche@latest

@@ -113,7 +113,7 @@ against Cloud to "prove" the strip; the proof is `--check` on the built artifact
   unused. That holds only while every use sits behind `__DEV__`. One use outside it, or a `.js`
   app without the TS elision, would pull the key in. The Babel swap holds either way: bundling the
   key module itself as the entry with `--dev false` gives no key with the swap, and the key
-  without it (P14 proof).
+  without it.
 - **Real paths:** the swap compares real paths, so a symlinked project dir (macOS `/var` →
   `/private/var`) still matches.
 - **The `StringLiteral` guard:** it catches a key pasted anywhere else in app source.

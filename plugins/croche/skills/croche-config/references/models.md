@@ -11,12 +11,10 @@
 Claude prompt caching applies only when the agent's model and all of its `fallbacks` are
 `anthropic/*` models; do not mix another provider into a Claude agent's fallbacks.
 
-If a turn fails with `provider_rejected` and the gateway refused the request (404), the model
-ID is usually unknown or not allowed: check the ID against the list below.
+If a turn fails with `provider_rejected`, the model ID may be unknown or not allowed. Check it
+against the list below.
 
 For image attachments, choose a project-allowed ID marked **reads images** below.
-Those labels come from the `modalities.models` rows in `croche/models.json`,
-the model data Core uses for input settings.
 
 ## Temperature
 
@@ -67,10 +65,8 @@ A listed model still needs project access and support for the selected input and
 
 `croche.runTool('image.generate', args, {id, references})` takes 1 to 4 reference images, at
 most 3 MiB each and 6 MiB together. A model that takes fewer is refused before anything is
-bought, with `invalid_input`. Each model's limit and guide below come from the `tool_models`
-rows and the `guides` section of Croche's models data, where each line also names its source.
-Every guide line is marked stated (the model or tool documentation says it), measured (a
-Croche receipt shows it) or inferred. See the [image generation guide](https://docs.croche.ai/guides/images/)
+bought, with `invalid_input`. Each guide line below is marked stated (the model or tool
+documentation says it), measured (Croche tested it) or inferred. See the [image generation guide](https://docs.croche.ai/guides/images/)
 for pricing in credits. Read the image tool's `cost` and `costStatus` for its charge in credits,
 or check the recorded charge in Studio Logs.
 

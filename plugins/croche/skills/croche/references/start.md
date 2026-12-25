@@ -22,8 +22,8 @@ need an administrator to allow it.
 
 In environments with host allowlists, check the hosts you need together. Use
 `github.com` and `raw.githubusercontent.com` for this guide, `registry.npmjs.org`
-for packages, and `api.croche.ai` for Croche. Include the configured model
-gateway if your app connects directly, and `docs.croche.ai` if you need a reference. Ask for
+for packages, `api.croche.ai` for Croche, and `docs.croche.ai` if you need a reference. Include
+the model-call address from [Outbound network access](app-api.md#outbound-network-access). Ask for
 all missing hosts in one short sentence. The person opens Studio in their own browser.
 
 For a Node app, use Node 22.13 or later. If `HTTPS_PROXY` is set, use Node 22.21+
@@ -53,15 +53,15 @@ Otherwise, start device sign-in from your workspace with a 20-second command tim
 timeout 20s npx --no-install croche login --device
 ```
 
-Read the link and human approval code as soon as they appear. If your terminal returns output only when the process exits, the timeout gives it back to you without waiting for approval. Exit 124 after the code appears is expected. Add the displayed code as the `code` query parameter on the CLI’s Studio approval link so opening it fills in the code. Ask the person to open that link and approve in one sentence. If Studio asks for another step before the account is ready, pass that request to the person in one sentence. After approval, run `npx --no-install croche login --device --resume` with the same home and environment. Resume waits silently. Recheck sign-in before going on. Start a new sign-in only if the earlier request expired.
+Read the link and human approval code as soon as they appear. If your terminal returns output only when the process exits, the timeout gives it back without waiting. Exit 124 after the code appears is expected. Add the displayed code to the CLI’s Studio approval link as the `code` query parameter. Show the person that link and ask them in one sentence to approve. In the same turn, run `npx --no-install croche login --device --resume` with the same home and environment. It waits silently and ends when they approve; run it again if a command timeout stops it. If you cannot wait, say in one sentence that you need their reply after they approve. If Studio asks for another step, pass it on in one sentence. Recheck sign-in before going on. If you are not signed in and the CLI says the code expired or is no longer usable, start a new sign-in.
 
-When there is no keychain, the CLI stores the login in a private file automatically. Keep that workspace home private. Never ask the person to send you a password, email verification code, account key or development key.
+When there is no keychain, the CLI stores the login in a private file. Keep that workspace home private. Never ask the person to send you a password, email verification code, account key or development key.
 
 ### 3. Set up the project and build
 
 Run `npx --no-install croche projects create --name "My chat app" --json` for a new app, or `npx --no-install croche projects link --project PROJECT_ID --json` for the existing project. Capture the JSON privately. Use `data.project.public_key` in your server config and load the file at `data.dotenv_file` with Node's `--env-file`. The file contains `CROCHE_DEVELOPMENT_KEY`; keep it and `.croche/` out of Git and browser bundles. If sign-in lacks development-key access, ask the person to enable it only when that blocks setup.
 
-Put this in the Node backend. Replace the public key placeholder with the value from setup. Set the app language to the person’s language, for example `ko` for Korean or `en` for English. Open once per user; close it when the server shuts down. Use a fixed local user only for the private preview.
+Put this in the Node backend. Replace the public key placeholder with the value from setup. Set the app language to the person’s language, for example `ko` or `en`. Open once per user; close it when the server shuts down. Use a fixed local user only for the private preview. In `instructions`, state only what this app can do.
 
 ```js
 import { randomUUID } from 'node:crypto';
@@ -78,7 +78,7 @@ const croche = await Croche.open({
       defaults: { model: 'deepseek/deepseek-v4.1-flash' },
       languages: { default: language, supported: [language] },
     },
-    agents: { helper: { instructions: 'Answer the user in plain language.' } },
+    agents: { helper: { instructions: 'Answer the user in plain language. You can only chat in this app: you cannot search the web, open links or files, or act elsewhere.' } },
   },
 });
 const agent = await croche.agent('helper');

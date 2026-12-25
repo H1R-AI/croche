@@ -97,21 +97,54 @@ export async function drawScene(croche: Croche, sceneId: string, prompt: string,
 **From the agent**, the image arrives on the `tool` event. When `status` is `completed`,
 `outputs.attachments` lists the image IDs, and `cost` is that call's charge. Call this handler from
 the app's existing `onEvent`: a second `agent.subscribe()` ends the first subscription, chat
-events included.
+events included. Load originals outside the subscription's serial wait, and handle
+read failures so a missing image cannot end the subscription.
 
 ```ts
-import type { AgentEvent } from '@h1r-ai/croche';
+import type { Agent, AgentEvent } from '@h1r-ai/croche';
 
-export function handleImageEvent(event: AgentEvent, show: (attachmentId: string) => void) {
+export function handleImageEvent(
+  agent: Agent,
+  event: AgentEvent,
+  show: (image: { mediaType: string; data: string }) => void,
+  unavailable: (attachmentId: string, error: unknown) => void,
+) {
   if (event.type === 'tool' && event.key === 'image.generate' && event.status === 'completed') {
     const outputs = event.outputs as { attachments?: { id: string }[] } | undefined;
-    for (const image of outputs?.attachments ?? []) show(image.id);
+    for (const image of outputs?.attachments ?? []) {
+      void agent.attachment(image.id).then(show).catch(error => unavailable(image.id, error));
+    }
   }
 }
 ```
 
-Load it with `croche.attachment(id)`. To let an agent look at a generated image later, send it
-as an `{type:'image', mediaType, data}` input element to an agent whose model reads images.
+Use the generating agent's instance, including the same named instance ID
+when you reopen it for the same project and user. Keep the agent and instance
+IDs alongside the attachment ID. `croche.attachment(id)` reads app-held results
+from direct `croche.runTool` calls. It returns `unknown_id` for an attachment
+owned by an agent instance, as does a different instance's `agent.attachment(id)`.
+Handle `unknown_id` when replayed history refers to an image that is no longer
+available. To let an agent look at a generated image later, send it as a
+`{type:'image', mediaType, data}` input element to an agent whose model reads images.
+
+### Compare the cost of image inputs
+
+A `turn` event reports one model call's token totals and credit cost. Images
+sent to the model can contribute to the reported `usage.prompt` total. The
+public receipt has no separate image-input token count or image-input cost.
+
+To compare model calls attributed to one input, collect `turn` events whose
+`causedBy` includes that input ID. Count each `turn.id` once, including when
+subscription history replays it. Compare reported credits and mark missing or
+provisional costs.
+
+Some context summaries run after the turn. They have `purpose: 'summary'`
+and an empty `causedBy`, so their costs cannot be attributed to one input.
+For a conversation-level comparison, start fresh instances for the image and
+text-only runs, use the same model and task, and compare all model-call credits
+from each run, including summary calls. The difference includes changes in
+replies and the number of calls. A generated image's charge is separate, in
+its `image.generate` tool event or direct `runTool` result.
 
 ## Decision agents
 

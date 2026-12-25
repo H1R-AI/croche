@@ -5,7 +5,31 @@
 The public App API for every SDK. TS is the reference; Swift, Kotlin and RN have the same shape in native syntax.
 The `@h1r-ai/croche` JavaScript package supports Node.js 22.13 or later and workerd only; browsers, Edge and Deno are not supported hosts. React Native uses its separate native package.
 
-**One rule:** every value the app gives below is passed to Core UNCHANGED as JSON. Core (Rust, serde) validates it; the SDK decides nothing.
+**One rule:** every value the app gives below is passed to Core unchanged as JSON. Core validates it.
+
+## Supported versions
+
+Support for Croche 0.7 ends January 6, 2027. Update to Croche 0.8 before
+that date. A protocol version is retired only after at least two weeks’ public
+notice.
+
+## Outbound network access
+
+Croche may send data to the following addresses.
+
+| Address | Who connects and when | What is sent |
+| --- | --- | --- |
+| `api.croche.ai` | The running app when it registers, refreshes, syncs configuration or reports usage. The CLI also connects for sign-in and project commands. | Project and installation IDs, app-access proof when used, configuration requests, usage reports and CLI command data. |
+| `openrouter.ai` | The running app during model calls, including on mobile. | Model input and relevant context, such as conversation messages, app data and images. |
+| `studio.croche.ai` | The person's browser when they use Studio or approve CLI sign-in. | Studio requests and CLI approval details. |
+| `accounts.croche.ai` | The person's browser during Croche sign-in. | Sign-in and account authorization data. |
+| `croche.ai` | The person's browser when they visit the Croche website. | Web page requests. |
+| `docs.croche.ai` | The person's browser when they read Croche docs. | Documentation page requests. |
+| `registry.npmjs.org` | The package manager when it installs the JavaScript SDK, React Native SDK, CLI or adapters. | Package metadata and download requests. |
+| `maven.croche.ai` | Gradle when it installs Croche for Android. Swift Package Manager or Xcode also connects to download the Croche Swift binary. | Android artifact and Swift XCFramework download requests. |
+| `github.com` | Swift Package Manager or Xcode when it fetches the Croche Swift package from `H1R-AI/croche-swift`. | Git requests for the package and its selected version. |
+
+Your app also connects to any image URL or MCP server you give it.
 
 ## The contract
 
@@ -86,7 +110,7 @@ Swift and Kotlin expose `replayed` as a `Bool` that is `false` when Core does no
 - After reopen, an accepted input whose request was cut short is terminal: `status: 'failed'` with `error.code: 'interrupted'`. While it is still the last accepted input, resending the same ID and content returns that terminal result without starting another turn. To make a new attempt, use a new ID.
 - Assistant text strips channel delimiter tokens outside fenced code, including an unmatched closing tag. Fence literal examples to preserve them. Structured output is unchanged.
 - Croche may lower `maxOutputTokens` to fit the available project budget and user allowance. If the model stops at the reduced cap (finish reason `length`), the turn reports `output_limit`. If the request cannot fit at the minimum, the budget or allowance error states how many credits it needs.
-- On structured turns (`responseFormat`), most providers allow no tool calls, so app commands with side effects don't run there. Memory saves are carried in the reply instead. When memory commands are on and the `json_schema` root is an object with its own `properties`, Core adds a required `croche_memory_saves` array of up to 16 strings to the schema it sends. It saves each line as a fact of this turn, then removes the property before checking the reply. `output`, the message text and history never carry it; when Core took it out, the message text is the checked JSON re-serialized compactly, so whitespace and number spelling can differ from what the model wrote. The name is reserved: `json_object`, any other root, a root `enum` or `const`, a `$ref` to the root, or a schema that already uses the name is sent unchanged.
+- On structured turns (`responseFormat`), most providers allow no tool calls, so app commands with side effects don't run there. To return JSON for an app action, follow Request structured output in App actions. Memory saves are carried in the reply instead. When memory commands are on and the `json_schema` root is an object with its own `properties`, Core adds a required `croche_memory_saves` array of up to 16 strings to the schema it sends. It saves each line as a fact of this turn, then removes the property before checking the reply. `output`, the message text and history never carry it; when Core took it out, the message text is the checked JSON re-serialized compactly, so whitespace and number spelling can differ from what the model wrote. The name is reserved: `json_object`, any other root, a root `enum` or `const`, a `$ref` to the root, or a schema that already uses the name is sent unchanged.
 - Subscription events run serially, on the UI thread where the SDK provides one. On JavaScript and RN, an async handler's next event waits for its promise. A throw or rejection ends that subscription with `handler_failed`; accepted work continues. A second subscription replaces the first.
 - Initial replay defaults to 50 messages. Replay and older pages include both sides of the conversation. Render user text from input events with `kind: 'user'` and final agent text from `message.end`. Resume with the log ID and last sequence, or use `subscription.history()` to receive a `page` on the same callback. Core batches React Native text deltas at 50 ms and delivers them immediately on other hosts. Swift's subscription type is nested under `CrocheAgent`.
 - History retention is bounded by bytes. An input can fail with `store_full` if the instance cannot fit the new work within its byte budget. `clearHistory()` publishes `cleared`; empty the displayed conversation. It takes no options (see [History archive policy](#history-archive-policy)).
@@ -94,7 +118,7 @@ Swift and Kotlin expose `replayed` as a `Bool` that is `false` when Core does no
 
 ### Attachment ownership
 
-- Croche app holds belong to the project and user. Agent attachments belong to a single instance. Deleting an agent leaves Croche app holds in place; deleting the instance erases its own blobs. Attachment reads return the base64 original or give `unknown_id`. Listings return app holds, newest first.
+- Croche app holds belong to the project and user. Read attachments from direct `croche.runTool` results with `croche.attachment(id)`. Agent attachments belong to a single instance. Read an attachment from an agent tool event with `agent.attachment(id)` on the generating instance. Deleting an agent leaves Croche app holds in place; deleting the instance erases its own blobs. Attachment reads return the base64 original or give `unknown_id`. Listings return app holds, newest first.
 - Releasing an instance app hold leaves message holds. Deleting an attachment removes all holds and succeeds when it is already absent. History clear releases message holds. Old message-only originals can be evicted; the current turn's originals stay. Past attachment rows show deletion status at read time while the durable log stays unchanged. Copy out content the app must retain.
 - Attachment copy reads from the live source owner within the same Croche and user. It creates no turn or usage charge.
 - Store image media types only. Saved originals are verified and metadata-stripped. Generated originals are stored without resizing and have no pixel-side cap at rest. Decode refuses headers above 50 million pixels. Model renditions count toward the conversation budget and obey the model's limits.
@@ -116,7 +140,21 @@ if (result.status === 'failed' && result.error?.code === 'store_full') {
 
 The schema-7 bundle may set `project.attachments` with `maxFileBytes`, `maxTotalBytes`, `maxTurnBytes` and `maxAppHoldBytes`. This is one project policy used by every instance store and this user's Croche-owned store; it is not an agent override. Exact-base Cloud patches may set or unset the individual `/project/attachments/<field>` paths. A selected policy takes effect when Croche is next opened; it does not mutate a live owner's limits.
 
-Each supplied value is a positive integer byte count. Unknown keys are refused with `invalid_configuration`. `maxFileBytes` is at most 16 MiB; each other field is at most 1 GiB. These fixed Core load ceilings may only increase. Omitted limits use the storage defaults: 16 MiB per file, 128 MiB per owner, 64 MiB per turn, and 64 MiB of app holds per instance (128 MiB for a Croche owner). An image that Croche generates (`image.generate`) may be up to 64 MiB when the project leaves `maxFileBytes` unset; a set `maxFileBytes` caps generated images too. Storage limits never refuse open/apply based on a model reader limit or a missing image PAL. Limits constrain new writes and capacity reservations; lowering a limit never deletes existing files or prevents their read, listing, release or explicit deletion. At model view time, actual images are checked against that model's documented limits; an unknown limit adds no Croche reader cap. Without a PAL, fitting originals are sent unchanged after privacy stripping; a PAL may derive a smaller view. A failed or oversized view keeps its id and description, reports the existing typed error in `turn.viewErrors`, and does not fail the turn or delete the original. A model never receives an image over 16 MiB: a generated original above that size stays stored and readable through `croche.attachment()`, and its view reports `image_unsupported` in `turn.viewErrors`; Core does not shrink it. A documented request-body cap keeps the newest fitting images and the older id+alt text. Fresh app image intake retains 3 MiB per image and 6 MiB together; fitting inputs need no codec, and above-budget inputs need successful shrinking. These intake budgets do not cap generated-image views.
+Each supplied value is a positive integer byte count. Unknown keys are refused with `invalid_configuration`. `maxFileBytes` is at most 16 MiB; each other field is at most 1 GiB. These fixed Core load ceilings may only increase. Omitted limits use the storage defaults: 16 MiB per file, 128 MiB per owner, 64 MiB per turn, and 64 MiB of app holds per instance (128 MiB for a Croche owner). An image that Croche generates (`image.generate`) may be up to 64 MiB when the project leaves `maxFileBytes` unset; a set `maxFileBytes` caps generated images too. Storage limits never refuse open/apply based on a model reader limit or a missing image PAL. Limits constrain new writes and capacity reservations; lowering a limit never deletes existing files or prevents their read, listing, release or explicit deletion. At model view time, actual images are checked against that model's documented limits; an unknown limit adds no Croche reader cap. Without a PAL, fitting originals are sent unchanged after privacy stripping; a PAL may derive a smaller view. A failed or oversized view keeps its id and description, reports the existing typed error in `turn.viewErrors`, and does not fail the turn or delete the original. A model never receives an image over 16 MiB: a generated original above that size stays stored and readable through the attachment method on its owning handle, and its view reports `image_unsupported` in `turn.viewErrors`; Core does not shrink it. A documented request-body cap keeps the newest fitting images and the older id+alt text. Fresh app image intake retains 3 MiB per image and 6 MiB together; fitting inputs need no codec, and above-budget inputs need successful shrinking. These intake budgets do not cap generated-image views.
+
+## Memory policy and summaries
+
+Set `agents.helper.memory.policy` to tell the summarizer what should survive
+when Croche shortens a conversation. For example, set
+`memory: { policy: "Keep decisions, deadlines and unresolved questions." }`
+on `helper`. With `memory.enabled: false`, Croche skips automatic summaries,
+so the policy has no effect on them.
+
+대화가 길어져 자동으로 요약될 때 남길 내용을 `agents.helper.memory.policy`로
+정할 수 있습니다. 예를 들어 `helper`에
+`memory: { policy: "결정 사항, 마감일, 해결되지 않은 질문을 남겨 주세요." }`를
+설정하세요. `memory.enabled: false`이면 자동 요약을 하지 않으므로 이 설정은
+요약에 적용되지 않습니다.
 
 ## Input and scheduling limits
 
@@ -125,16 +163,17 @@ Each supplied value is a positive integer byte count. Unknown keys are refused w
 | Field | Default | Range |
 |---|---|---|
 | `userTextChars` | 32,000 | 1,000–200,000 UTF-16 units: total user and app-event text of one send |
+| Serialized input JSON | 256 KiB | Fixed UTF-8 byte limit for one input, including JSON structure |
 | `appStateChars` | 32,000 | 1,000–200,000: total app-state text of one send |
 | `toolResultChars` | 200,000 | 1,000–1,000,000: one tool result's value as compact JSON |
 | `turnImages` | 4 | 1–16: images in one message or tool result. The per-image size, the 6 MiB per-turn image total and one model request's image bytes stay fixed. |
 | `pendingSchedules` | 20 | 1–20: schedule notes waiting at once. Over it, a new note fails with `schedule_full`. |
 
-Text over its limit is refused with `input_too_large` and never truncated.
+Inputs over either the character or serialized byte limits are refused with `input_too_large` and never truncated.
 
 ## Events (`subscribe`)
 
-`turn.cost` is in credits. A reported value is final for that turn. A model or summary call with a missing charge report has `unknown` status, including after cancellation, preemption or interruption. A numeric `cost` is the credit count Croche recorded. If `cost` is null, no credit count is available. An `estimated` cost, when present, is provisional. The status `none` carries a zero cost. A turn recorded by a runtime before 0.8 has no credit count: it reads `unknown` with a null cost, or `none` with zero if it was recorded as `none` at zero. Agent `tool` events follow the same rules. Later balance reconciliation does not rewrite the History event. `TurnEvent.provider` and `DecisionResult.provider` are deprecated: they are always absent since 0.8.1 and will be removed in the next breaking version.
+On SDK 0.8, numeric `turn.cost` is in credits. On SDK 0.7, numeric `turn.cost` is in USD, even after the account switches to credits. A reported value is final for that turn. A model or summary call with a missing charge report has `unknown` status, including after cancellation, preemption or interruption. On SDK 0.8, a numeric `cost` is the credit count Croche recorded. If `cost` is null, no credit count is available. An `estimated` cost, when present, is provisional. The status `none` carries a zero cost. When read by SDK 0.8, a turn recorded by an earlier runtime has no credit count: it reads `unknown` with a null cost, or `none` with zero if it was recorded as `none` at zero. Agent `tool` events follow the same rules. Later balance reconciliation does not rewrite the History event. `TurnEvent.provider` and `DecisionResult.provider` are deprecated: they are always absent since 0.8.1 and will be removed in the next breaking version.
 
 Tool events represent agent calls. Each agent tool call uses the same Core-assigned `turnId:iteration:n` in `ToolEvent.id`, `ToolContext.callId`, and attachment `callId`. Here `n` is the zero-based index in the model response. Updates keep that ID and the first sequence. Core keeps provider IDs in the model messages stored with History. Model memory calls stay private. Ignore or log unknown event types.
 
@@ -158,19 +197,24 @@ for example `/manifestVersion` on a rejected tool manifest. The field is optiona
 `retryAfter` is an integer number of seconds, present only on the hourly app-paid-unit `rate_limited` refusal. It is carried by `CrocheError` for `runTool` and by `EventError` in the terminal `RequestResult` for an accepted send. Send receipts remain immediate; terminal handling follows the existing paused-category path (including budget refusal).
 Codes come from Core, the SDK and the Cloud codes Core forwards verbatim.
 - **Category:** what the app does about it.
-- **Money refusals:** Core refreshes the balances before any money refusal, so retrying after a top-up works.
+- **Money refusals:** Core asks Croche Cloud for the current balances before it refuses, at most once a minute. After a top-up, a new attempt works within about a minute.
 - **Same everywhere:** Swift, Kotlin and RN surface the same codes.
 - **New codes are safe:** Core attaches the category to every code, and a code outside this table is `internal`. An app switches on `category` and may special-case a `code`.
 
 | Category | What the app does | Codes |
 |---|---|---|
 | `offline` | Retry later; the input is kept | `offline`, `network_error`, `request_timeout`, `gateway_unavailable`, `invalid_cloud_response`, `stale_control`, `http_<status>` (a Cloud error without a valid code) |
-| `allowance` | Tell the user that credit or allowance ran out; retry after a top-up | `account_credit_exhausted`, `project_budget_exhausted`, `user_allowance_exhausted`, `development_allowance_exhausted`, `unverified_allowance_exhausted`, `gateway_key_exhausted`, `provider_credit_unavailable` |
+| `allowance` | Tell the user that credit or allowance ran out; retry after a top-up (see below for `gateway_key_exhausted`) | `account_credit_exhausted`, `project_budget_exhausted`, `user_allowance_exhausted`, `development_allowance_exhausted`, `unverified_allowance_exhausted`, `gateway_key_exhausted`, `provider_credit_unavailable` |
 | `paused` | Usage is stopped by the project, an account or a rate limit; wait or contact | `usage_paused`, `runtime_blocked`, `project_access_disabled`, `account_disabled`, `server_key_revoked`, `development_key_revoked`, `rate_limited`, `provider_rate_limited`, `paid_calls_busy` (256 paid calls in flight for one user in this store, retry when one finishes), `development_device_limit` (HTTP 409) |
 | `setup` | A developer fix: key, config, model or device identity | `invalid_configuration`, `model_missing`, `model_withdrawn`, `model_unavailable`, `service_tier_unsupported`, `project_key_unknown`, `server_key_invalid`, `development_key_invalid`, `registration_proof_mismatch`, `user_required`, `user_allowance_disabled`, `gateway_key_rejected`, `gateway_unsupported`, `schema_unsupported`, `capability_unsupported`, `kind_unsupported`, `invalid_snapshot`, `snapshot_mismatch`, `invalid_tool`, `invalid_wiki`, `installation_unverified`, `attestation_required`, `attestation_rejected`, `attestation_unverifiable`, `attestation_failed`, `attestation_unavailable`, `attestation_unsupported`, `attestation_timeout`, `recovery_required`, `host_unavailable`, `core_unavailable` |
 | `closed` | The work stopped; nothing to fix | `closed`, `target_closed`, `runtime_detached`, `cancelled`, `interrupted`, `preempted`, `aborted` (the wait stopped; the input continues), `observation_lost`, `store_busy`, `instance_busy` |
 | `invalid` | The app's request cannot run as given | `invalid_input`, `input_too_large`, `invalid_memory`, `invalid_response_format`, `invalid_request`, `tool_unauthorized`, `agent_conflict`, `attachment_storage_full`, `unknown_id`, `idempotency_conflict`, `identity_conflict`, `busy`, `queue_full`, `cursor_reset`, `context_limit`, `output_limit`, `iteration_limit`, `structured_output_unsupported` |
-| `internal` | Report it; the turn failed for a reason outside the app | `asset_read_failed`, `stream_incomplete` (distinct from `provider_error`), `provider_error`, `provider_rejected`, `invalid_provider_response`, `invalid_response`, `output_too_large`, `output_invalid`, `empty_response`, `unexpected_tool_call`, `storage_error`, `store_refused`, `store_full`, `corrupt_store`, `store_too_new`, `fresh_reservation_lost`, `archive_unavailable`, `archive_error`, `host_error`, `host_unresponsive`, `thread_unavailable`, `core_error`, `invalid_abi`, `no_lock`, `handler_failed`, `subscriber_overflow` |
+| `internal` | Report it; the turn failed for a reason outside the app | `asset_read_failed`, `stream_incomplete` (distinct from `provider_error`), `provider_error`, `provider_rejected`, `invalid_provider_response`, `invalid_response`, `output_too_large`, `output_invalid`, `empty_response`, `unexpected_tool_call`, `storage_error`, `store_refused`, `store_full`, `corrupt_store`, `store_too_new`, `fresh_reservation_lost`, `archive_unavailable`, `archive_error`, `host_error`, `host_unresponsive`, `thread_unavailable`, `core_error`, `invalid_abi`, `no_lock`, `handler_failed`, `subscriber_overflow`, `unsupported_protocol` |
+
+| Error | Meaning and action |
+| --- | --- |
+| `unsupported_protocol` | Cloud does not accept this SDK’s protocol. Update the SDK to a supported release. |
+| `gateway_key_exhausted` | Stop automatic retries. For development calls, open Plan in Studio and check the weekly plan allowance. If it ran out, wait for the reset shown there. For production calls, check the credit balance on the Credits page and the project's Budget & limits page, including the daily user limits and the unverified app spending limit. Add credits or raise the limit that ran out. If the error persists with room left, contact support with the error code and time. |
 
 **Coordinated state conflicts (reserved; not emitted until coordinated state publication is available).**
 `state_conflict` (category `closed`) means state changed elsewhere and this instance stopped: **the pending step did not run; open again to continue; it is safe to redo the step.** Core selects it only when no paid call, app tool handler, or other side-effecting dispatch began in the whole pending operation. If any such dispatch began, or Core cannot establish that it did not, the error is `outcome_unknown` (category `closed`): **do not assume it did not happen**, and do not blindly redo it. Reopening is not a retry of that operation. SDKs pass these errors through; they do not retry, reopen, merge, or resubmit automatically. Storage I/O failures remain `storage_error`; an owned store remains `store_busy` or `instance_busy`, as before.
@@ -202,6 +246,139 @@ A chat agent runs at a price tier: `"standard"` (the default) or `"fast"`. Fast 
 - **Availability is per model and checked per call, never at open.** If the agent's model doesn't offer fast, the turn fails with `service_tier_unsupported` (category `setup`) before any model call, and nothing is charged. Pick a model that offers fast or remove the key. When a model starts offering fast, a fast agent on it starts working with no app release.
 - **A Croche Cloud patch can set it.** An app built on a Croche without service tiers never receives a patch that sets `serviceTier`.
 - `serviceTier` is Croche's price tier setting and is never passed to a provider.
+
+## Passive agents
+
+On Node, workerd, Swift, Kotlin and React Native, configure an agent with `type: "passive"` and a `nativeTools` array of function definitions. Open it with the same `app.agent(id)` used for chat and decision agents. The project configuration selects the kind. Use `send` or `request` for chat, `decide` for decisions and `respond` for passive agents. Calling the wrong family gives `invalid_request` before any model call.
+
+Declare 1–128 functions with distinct names, nonempty descriptions and object parameters. For example, this entry lets the model ask your app for an order status.
+
+```json
+{
+  "name": "order_status",
+  "description": "Look up one order for the signed-in user.",
+  "parameters": {
+    "type": "object",
+    "properties": { "orderId": { "type": "string", "maxLength": 64 } },
+    "required": ["orderId"]
+  }
+}
+```
+
+Core closes objects to extra properties. Use objects with properties and required fields, arrays with bounded items, strings with length bounds or an enum, booleans and numbers or integers with minimum and maximum bounds. Unsupported keywords fail at open. Definitions share 256 KiB and 2,048 schema nodes up to depth 12.
+
+Keep user text within 256 KiB and each result within 128 KiB. Split result batches that exceed 24 MiB of serialized request JSON, including escaping. Inline base64 images count toward that request limit.
+
+After a crash, Core discards unfinished reply text. Reopening does not continue an interrupted request, buy another model call or repeat settled tools. Retrying the last interrupted input with the same ID and content returns `status: 'failed'` with `error.code: 'interrupted'`.
+
+- If the process stopped during the first model call, the question remains in History but the model won’t see it on the next turn. Send it again with a new ID to try again.
+- If a tool round had settled, even if the next model call was in progress, the next new message carries the original question, completed calls and their results in order. Normal history folding and context limits apply. The results also remain in History.
+
+### Node
+
+```ts
+const app = await Croche.open(options)
+try {
+  const agent = await app.agent('assistant')
+  const reply = await agent.respond({
+    id: requestId,
+    input: [{ type: 'message', content: 'Look up my order' }],
+  }, { signal, onEvent })
+  for (const item of reply.output) {
+    if (item.type === 'message') show(item.text)
+    else queueTool(item.callId, item.name, item.arguments)
+  }
+} finally {
+  await app.close()
+}
+```
+
+A `RespondRequest` carries only new messages or only tool results. Give each batch a fresh id. Retrying the latest id with identical input returns the saved result. Changed input gives `idempotency_conflict`. To replace a parked round, send a new message with `interrupt: true`. A refused message leaves the round intact. Before the next `respond()`, wait until the earlier one has settled, even after a `cancel()`, and await that `cancel()` too. The last streamed text is not the end of the request, and a call made too early rejects with `busy`.
+
+A `RespondResult` includes `id`, `output` and `turns` even without a subscription. A message in `output` contains only the text from this round. The final reply omits text already returned alongside earlier tool calls, including after a restart. For `requires_tool_results`, record each `RespondToolCall` before running its side effects. Return a `RespondToolResult` with `type: 'tool_result'`, the same `callId`, string `output` and optional `isError`. Results may arrive in batches. The final batch resumes the model. After reconnecting, reconcile `await agent.pendingToolCalls()` with your records before executing any call again. A terminal result has status `completed`, `cancelled` or `failed`. Inspect `error.code` and `error.message` on failure. Invalid input, a busy agent, a closed handle, storage errors and cancellation before acceptance reject the call.
+
+Use `await agent.models()` to list available models. Pass `modelTiers` in `Croche.open(options)` to restrict the list and selection to the tiers your development key can use. Omit it for all project models. Set `model`, `reasoning` or a lower `maxOutputTokens` in a request.
+
+All agent kinds support `subscribe`, `memory.list()`, `cancel(id?)` and `close()`. In JavaScript, a passive request’s `onEvent` leaves the subscription in place. Passive cancellation stops the running request or, when idle, closes the parked round. An id limits cancellation to that request. Closing the agent leaves its app open.
+
+### Workers (workerd)
+
+Keep the app open through the request. Use the same user and durable storage on the next invocation.
+
+```ts
+const app = await Croche.open(options)
+try {
+  const agent = await app.agent('assistant')
+  const result = await agent.respond({ id, input: [{ type: 'message', content: prompt }] })
+  return Response.json(result)
+} finally {
+  await app.close()
+}
+```
+
+### React Native
+
+On reconnect, check your app’s records before running a pending tool. In these examples, `runOnce` saves each outcome by call id and returns it on retry. Only run tools the user has authorized. Save each batch and its id before sending it.
+
+```ts
+const app = await Croche.open(options)
+try {
+  const agent = await app.agent('assistant')
+  const calls = await agent.pendingToolCalls()
+  if (calls.length) {
+    const input = await Promise.all(calls.map(async call => ({
+      type: 'tool_result' as const, callId: call.callId, output: await runOnce(call),
+    })))
+    show(await agent.respond({ id: batchId, input }, { signal, onEvent }))
+  }
+} finally {
+  await app.close()
+}
+```
+
+### Swift
+
+The Swift and Kotlin methods run blocking Core calls off the UI thread. Use `subscribe` for live events. Cancelling the Swift task or Kotlin coroutine signals its own request. Use `agent.cancel()` to stop an active request or abandon a parked round.
+
+```swift
+let app = try await Croche.open(options)
+do {
+    let agent = try await app.agent("assistant")
+    var reply = try await agent.respond(RespondRequest(id: requestId, input: [.message([.text(prompt)])]))
+    while reply.status == "requires_tool_results" {
+        var results: [RespondInput] = []
+        for call in try await agent.pendingToolCalls() {
+            let output = try await runOnce(call)
+            results.append(.toolResult(.init(callId: call.callId, output: output)))
+        }
+        reply = try await agent.respond(RespondRequest(id: saveBatch(results), input: results))
+    }
+    show(reply)
+} catch {
+    try? await app.close()
+    throw error
+}
+try await app.close()
+```
+
+### Kotlin (Android)
+
+```kotlin
+val app = Croche.open(options)
+try {
+    val agent = app.agent("assistant")
+    var reply = agent.respond(RespondRequest(requestId, listOf(RespondMessage(listOf(TextInput(prompt))))))
+    while (reply.status == "requires_tool_results") {
+        val results = agent.pendingToolCalls().map { call ->
+            RespondToolResult(call.callId, runOnce(call))
+        }
+        reply = agent.respond(RespondRequest(saveBatch(results), results))
+    }
+    show(reply)
+} finally {
+    withContext(NonCancellable) { app.close() }
+}
+```
 
 ## Decision agents
 

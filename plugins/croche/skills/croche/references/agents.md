@@ -29,6 +29,23 @@ Text shown beside commands can be the answer with an empty `inReplyTo`; the
 An unrelated `message.end` is not completion of this request. Check final status,
 not only nonempty text. A send may yield several replies and later tool results.
 
+### Leave output headroom for short replies
+
+For short DeepSeek V4.1 Flash dialogue, ask for a brief reply in the agent's
+instructions and start with the default output cap of 8,000 tokens, or the
+model's ceiling if lower. A tight `maxOutputTokens` such as 256 can run out
+before the model emits any dialogue. On reasoning calls,
+reasoning and reply text share the completion allowance. If you set a cap,
+test it with representative conversations and leave room for reasoning and
+tool arguments. Croche can lower the cap to fit project or user credit limits.
+
+For a failed request, check `result.error?.code` for `output_limit`. If the
+subscription already showed `message.delta` text for the failed message, mark
+that text incomplete. Some calls stop before any text appears. Check correlated
+`turn` events using `causedBy`: `usage.completion` is the reported completion
+total, and `usage.reasoning` is its reasoning portion when reported. A call can
+have a reported `cost` even when it produces no completed reply.
+
 ### Show progress during context summaries
 
 In your existing subscription, show “Summarizing conversation…” when a live
