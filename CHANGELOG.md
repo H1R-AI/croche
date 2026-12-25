@@ -1,5 +1,10 @@
 # Release notes
 
+## 0.8.3
+
+- **Memory search.** When more notes match than fit in one search result, the best-matching notes are kept. Previously, a long summary could hide a saved note that matched the search better.
+- **Automatic summaries.** Passive agents and agents with reasoning models now use the measured token count, when available, to decide when to summarize older messages. Previously, a summary could start too early or too late.
+
 ## 0.8.2
 
 ### Passive agents
