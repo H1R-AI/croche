@@ -5,6 +5,24 @@
 - **Memory search.** When more notes match than fit in one search result, the best-matching notes are kept. Previously, a long summary could hide a saved note that matched the search better.
 - **Automatic summaries.** Passive agents and agents with reasoning models now use the measured token count, when available, to decide when to summarize older messages. Previously, a summary could start too early or too late.
 
+### Croche Code (beta)
+
+Croche Code is a terminal coding agent that signs in with your Croche account. It can read and edit files and run commands in your workspace. It does this without asking first, and commands can use the network. Restart in the same folder to continue the last conversation.
+
+Croche Code is in beta. Its features and behavior can change between versions.
+
+On a Mac or on Linux, run this in the terminal:
+
+```sh
+curl -fsSL https://github.com/H1R-AI/croche/releases/latest/download/install.sh | sh
+```
+
+Then go to a project folder and run `croche-code`. The first start asks you to sign in with your Croche account. To update, run the install line again.
+
+Croche Code runs on Macs with Apple silicon (macOS 13.5 or later) and on Linux with kernel 6.2 or later (x64 and arm64). On Linux it needs the system package `libatomic`.
+
+To remove it, run `croche-code logout`, then delete `~/.local/bin/croche-code`, `~/.local/share/croche-code` and `~/.croche-code`. The last folder holds your conversations.
+
 ## 0.8.2
 
 ### Passive agents
