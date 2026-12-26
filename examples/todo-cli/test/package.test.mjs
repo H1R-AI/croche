@@ -4,9 +4,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
-test('package pins SDK 0.8.0, uses native env loading and ignores credentials/data', () => {
+test('package pins SDK 0.8.3, uses native env loading and ignores credentials/data', () => {
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  assert.deepEqual(pkg.dependencies, { '@h1r-ai/croche': '0.8.0' });
+  assert.deepEqual(pkg.dependencies, { '@h1r-ai/croche': '0.8.3' });
   assert.equal(pkg.scripts.start, 'node --env-file=.env src/main.mjs');
   assert.equal(pkg.scripts.smoke, 'node --env-file=.env scripts/smoke.mjs');
   const ignored = readFileSync(join(root, '.gitignore'), 'utf8').split('\n');
@@ -27,13 +27,17 @@ test('no real credentials, internal endpoints or retired SDK names in example so
 
 test('published setup uses Account key, one-time PowerShell policy and JSON only for agent-parsed project creation', () => {
   const guide = readFileSync(join(root, 'README.md'), 'utf8');
-  assert.match(guide, /published `@h1r-ai\/croche` 0\.8\.0/);
+  assert.match(guide, /published `@h1r-ai\/croche` 0\.8\.3/);
   assert.match(guide, /Account → Account keys/);
   assert.match(guide, /Set-ExecutionPolicy -Scope CurrentUser RemoteSigned/);
   assert.match(guide, /uses plain `croche`/);
   assert.doesNotMatch(guide, /not (?:yet )?published|candidate|developer[\s-]+key|CLI keys/i);
   assert.ok(!guide.includes(['croche', 'cmd'].join('.')));
   assert.equal((guide.match(/--json/g) ?? []).length, 1);
-  assert.match(guide, /coding agent can use `croche projects create[^`]+--json` and parse/);
+  const webGuide = readFileSync(join(root, '../web-chat/README.md'), 'utf8');
+  for (const setup of [guide, webGuide]) {
+    assert.match(setup, /`croche projects create --name "[^"]+" --no-link --json`[\s\S]+?`croche development-keys create --project PROJECT_ID --dotenv-file \.env`/);
+    assert.match(setup, /For an existing project, skip the first command/);
+  }
   assert.doesNotMatch(guide, /croche login[^`\n]*--json/);
 });

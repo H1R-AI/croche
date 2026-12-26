@@ -85,6 +85,8 @@ test('configuration and noninteractive usage fail before SDK work; safe errors o
   assert.match(out.text(), /\/photo/);
   assert.doesNotMatch(errorMessage(new Error('fixture-private')), /fixture-private/);
   assert.match(errorMessage({ code: 'invite_required' }), /Activate/);
+  assert.match(errorMessage({ code: 'development_allowance_exhausted' }), /Plan page.*reset/);
+  assert.match(errorMessage({ code: 'account_credit_exhausted' }), /Credits page/);
 });
 
 test('the documented Node --env-file flag actually loads private configuration', t => {

@@ -42,7 +42,7 @@ status and closes the `Croche`; the tool handler validates current app data.
 ## Run in three commands
 
 **Node 22.13+ on macOS/Linux.** The example pins
-**published `@h1r-ai/croche` 0.8.0**. Check live text/image requests and
+**published `@h1r-ai/croche` 0.8.3**. Check live text/image requests and
 file protections in your own app environment.
 The offline tests need only Node, not an SDK installation or account.
 
@@ -64,7 +64,7 @@ editing and deleting tasks are intentionally outside this small example.
 Your only account step is to sign up at [Studio](https://studio.croche.ai), create an Account
 key under **Account → Account keys**, and run **`croche login` yourself** in a private terminal
 on the same machine/account as the coding agent. The agent can install the
-`@h1r-ai/croche-cli@0.8.0` package first with permission. Choose **Paste an account key**
+`@h1r-ai/croche-cli@0.8.3` package first with permission. Choose **Paste an account key**
 to let the agent create a new project. Enter the key at the hidden prompt and keep
 it out of agent chat and command arguments.
 
@@ -77,17 +77,19 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 This changes only the current-user policy; follow your organization's policy on a managed
 device.
 
-The coding agent can use `croche projects create --name "Todo CLI" --json` and parse the
-response for the project ID and public key, then `croche development-keys create --project PROJECT_ID --dotenv-file .env` from
-**this example's folder**. The CLI writes the development key directly to `.env`. The agent adds
-`CROCHE_PROJECT_KEY` using the returned public project key, preserving the private line.
+From **this example's folder**, the coding agent runs
+`croche projects create --name "Todo CLI" --no-link --json` and reads the project ID
+and public key from the response. Then it runs
+`croche development-keys create --project PROJECT_ID --dotenv-file .env`, which writes
+the development key to `.env`. Add `CROCHE_PROJECT_KEY` with the public project key
+and keep the other lines. For an existing project, skip the first command.
 The Account key belongs to CLI login, not to this app.
 
 CLI JSON can contain key prefixes: agent subprocesses capture it privately and report only
 success/project ID/path, not raw output or any part of a key. An existing private env file
 is preserved; replacement needs consent. `.env` must be ignored and untracked before the
 CLI writes it, with private file permissions. [.env.example](.env.example) contains only
-blank field names, not keys. [Full guided setup](https://docs.croche.ai/quickstart/).
+blank field names, not keys. [Full guided setup](https://docs.croche.ai/start/quickstart/).
 
 `npm start` runs **`node --env-file=.env src/main.mjs`**: Node loads the file without printing
 it. Plain `node src/main.mjs` does not load `.env`. Neither keys nor `.data/` belong in Git.
