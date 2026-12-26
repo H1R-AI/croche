@@ -128,8 +128,10 @@ https://github.com/H1R-AI/croche make a chat app with this
 
 ## Croche Code (beta)
 
+[Croche Code](https://github.com/H1R-AI/croche-code) is a terminal coding agent built on Pi.
+
 ```sh
-curl -fsSL https://github.com/H1R-AI/croche/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/H1R-AI/croche-code/releases/latest/download/install.sh | sh
 ```
 
 **Permissions.** Croche Code has no built-in sandbox and does not ask before it edits files or runs commands. It runs with the permissions of the user who started it, so it can reach your files, credentials and network. If you need stronger limits, run it in a container or a virtual machine.
