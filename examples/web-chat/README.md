@@ -9,13 +9,11 @@ of server code and one HTML file.
    in this example’s `package.json`. For a new app, use `npm install @h1r-ai/croche@0.8.3`
    and commit its lockfile.
 2. For development, use the [Todo CLI sign-in steps](../todo-cli/README.md#account-setup-human-login-agent-does-the-rest).
-   From **this example's folder**, run `croche projects create --name "Web chat" --json`.
-   The CLI creates the project and writes its development key to `.env`. If `.env` has no
-   `CROCHE_PROJECT_KEY`, add it using the public project key from the response and keep the other lines.
-
-   To use an existing project, run `croche development-keys create --project PROJECT_ID --dotenv-file .env`
-   if the file has no development key. Add its public project key to
-   `.env` if needed. [.env.example](.env.example) lists the field names only.
+   From **this example's folder**, run `croche projects create --name "Web chat" --no-link --json`
+   and read the project ID and public key from the response. Then run
+   `croche development-keys create --project PROJECT_ID --dotenv-file .env`, which writes the
+   development key to `.env`. Add `CROCHE_PROJECT_KEY` with the public project key and keep the other lines.
+   For an existing project, skip the first command. [.env.example](.env.example) lists the field names only.
    `.env` is git-ignored. Keep it out of terminal output and commits.
 3. Run `npm start` (http://127.0.0.1:3000). It runs **`node --env-file=.env server.mjs`**,
    so Node loads the file without printing it; plain `node server.mjs` does not load `.env`.

@@ -78,13 +78,12 @@ This changes only the current-user policy; follow your organization's policy on 
 device.
 
 From **this example's folder**, the coding agent runs
-`croche projects create --name "Todo CLI" --json`. The CLI creates the project and writes
-its development key to `.env`. If `.env` has no `CROCHE_PROJECT_KEY`, add it using the
-public project key from the response and keep the other lines.
-
-To use an existing project, run `croche development-keys create --project PROJECT_ID --dotenv-file .env`
-if the file has no development key. Add its public project key to
-`.env` if needed. The Account key belongs to CLI login, not to this app.
+`croche projects create --name "Todo CLI" --no-link --json` and reads the project ID
+and public key from the response. Then it runs
+`croche development-keys create --project PROJECT_ID --dotenv-file .env`, which writes
+the development key to `.env`. Add `CROCHE_PROJECT_KEY` with the public project key
+and keep the other lines. For an existing project, skip the first command.
+The Account key belongs to CLI login, not to this app.
 
 CLI JSON can contain key prefixes: agent subprocesses capture it privately and report only
 success/project ID/path, not raw output or any part of a key. An existing private env file
