@@ -77,11 +77,14 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 This changes only the current-user policy; follow your organization's policy on a managed
 device.
 
-The coding agent can use `croche projects create --name "Todo CLI" --json` and parse the
-response for the project ID and public key, then `croche development-keys create --project PROJECT_ID --dotenv-file .env` from
-**this example's folder**. The CLI writes the development key directly to `.env`. The agent adds
-`CROCHE_PROJECT_KEY` using the returned public project key, preserving the private line.
-The Account key belongs to CLI login, not to this app.
+From **this example's folder**, the coding agent runs
+`croche projects create --name "Todo CLI" --json`. The CLI creates the project and writes
+its development key to `.env`. If `.env` has no `CROCHE_PROJECT_KEY`, add it using the
+public project key from the response and keep the other lines.
+
+To use an existing project, run `croche development-keys create --project PROJECT_ID --dotenv-file .env`
+if the file has no development key. Add its public project key to
+`.env` if needed. The Account key belongs to CLI login, not to this app.
 
 CLI JSON can contain key prefixes: agent subprocesses capture it privately and report only
 success/project ID/path, not raw output or any part of a key. An existing private env file

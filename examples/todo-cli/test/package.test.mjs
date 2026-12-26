@@ -34,6 +34,13 @@ test('published setup uses Account key, one-time PowerShell policy and JSON only
   assert.doesNotMatch(guide, /not (?:yet )?published|candidate|developer[\s-]+key|CLI keys/i);
   assert.ok(!guide.includes(['croche', 'cmd'].join('.')));
   assert.equal((guide.match(/--json/g) ?? []).length, 1);
-  assert.match(guide, /coding agent can use `croche projects create[^`]+--json` and parse/);
+  assert.match(guide, /the coding agent runs\s+`croche projects create[^`]+--json`/);
+  const webGuide = readFileSync(join(root, '../web-chat/README.md'), 'utf8');
+  for (const setup of [guide, webGuide]) {
+    const newProject = setup.split('\n\n').find(paragraph => paragraph.includes('`croche projects create'));
+    assert.match(newProject, /writes\s+its development key to `\.env`/);
+    assert.doesNotMatch(newProject, /development-keys create/);
+    assert.match(setup, /To use an existing project, run `croche development-keys create --project PROJECT_ID --dotenv-file \.env`/);
+  }
   assert.doesNotMatch(guide, /croche login[^`\n]*--json/);
 });
