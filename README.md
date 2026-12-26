@@ -126,6 +126,14 @@ https://github.com/H1R-AI/croche make a chat app with this
    tool handlers, a development key, and a first live check. Keep secrets out of Git and
    development keys out of release builds.
 
+## Croche Code (beta)
+
+```sh
+curl -fsSL https://github.com/H1R-AI/croche/releases/latest/download/install.sh | sh
+```
+
+**Permissions.** Croche Code has no built-in sandbox and does not ask before it edits files or runs commands. It runs with the permissions of the user who started it, so it can reach your files, credentials and network. If you need stronger limits, run it in a container or a virtual machine.
+
 ## What’s in this repo
 
 | Path | Contents |
