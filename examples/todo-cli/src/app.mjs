@@ -23,7 +23,8 @@ export async function openSession({ dataDir, ...options }) {
 export function errorMessage(error) {
   if (error instanceof AppError) return error.message;
   const hints = {
-    account_credit_exhausted: 'Development allowance exhausted. Check your balance in Studio.',
+    development_allowance_exhausted: 'Development allowance exhausted. Check the Plan page in Studio for the reset.',
+    account_credit_exhausted: 'Account credit exhausted. Check the Credits page in Studio.',
     invite_required: 'Activate your account with your private invite code in Studio.',
     unverified_allowance_exhausted: 'Unverified allowance exhausted. Review app verification in Studio.',
     gateway_unavailable: 'Model service unavailable. Try again later.',

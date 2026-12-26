@@ -3,18 +3,20 @@
 One screen with one Croche agent: open a `Croche`, send, and render streamed replies. It is
 `App.tsx` plus the two files that keep the development key out of Release builds:
 `scripts/croche-dev-key.mjs` and `babel.config.js`. Both are copied verbatim from the
-[development-key recipe](https://docs.croche.ai/sdks/react-native/#development-key-in-debug-never-in-release).
+[development-key recipe](https://docs.croche.ai/mobile/react-native/#development-key-in-debug-never-in-release).
 
 ## Run it
 
-1. Create an app and install the packages from npm:
+1. Create a React Native 0.76+ app with the New Architecture enabled. Croche supports
+   Android API 26+ and iOS 15.1+. Install both packages at the same version:
 
    ```sh
    npx @react-native-community/cli init CrocheChat
    cd CrocheChat
-   npm install @h1r-ai/croche@0.8.0 @h1r-ai/croche-react-native@0.8.0   # the native Core is inside
-   cd ios && pod install && cd ..
+   npm install @h1r-ai/croche@0.8.3 @h1r-ai/croche-react-native@0.8.3
    ```
+
+   On the iOS build host, run `cd ios && pod install && cd ..`.
 
 2. Copy `App.tsx`, `babel.config.js` and `scripts/croche-dev-key.mjs` from this folder into the
    app, replacing its `App.tsx` and `babel.config.js`. If your `babel.config.js` already has
@@ -30,7 +32,7 @@ One screen with one Croche agent: open a `Croche`, send, and render streamed rep
    ```
 
 4. Put your **public** project key in `PROJECT_KEY` in `App.tsx`. It is not a secret. From the
-   app root, run `croche development-keys create --project PROJECT_ID`. The CLI writes the
+   app root, run `croche development-keys create --project PROJECT_ID --dotenv-file .env`. The CLI writes the
    secret development key to `./.env` (mode 0600, git-ignored); never print it. Then run
    `node scripts/croche-dev-key.mjs`, which writes the git-ignored
    `src/croche-dev-key.generated.ts`.
