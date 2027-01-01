@@ -13,7 +13,7 @@ One screen with one Croche agent: open a `Croche`, send, and render streamed rep
    ```sh
    npx @react-native-community/cli init CrocheChat
    cd CrocheChat
-   npm install @h1r-ai/croche@0.8.3 @h1r-ai/croche-react-native@0.8.3
+   npm install @h1r-ai/croche@0.8.5 @h1r-ai/croche-react-native@0.8.5
    ```
 
    On the iOS build host, run `cd ios && pod install && cd ..`.
