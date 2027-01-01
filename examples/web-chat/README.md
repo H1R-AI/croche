@@ -6,7 +6,7 @@ of server code and one HTML file.
 ## Run it
 
 1. In this folder, run `npm install` (Node 22.13 or later); it installs the SDK declared
-   in this example’s `package.json`. For a new app, use `npm install @h1r-ai/croche@0.8.3`
+   in this example’s `package.json`. For a new app, use `npm install @h1r-ai/croche@0.8.5`
    and commit its lockfile.
 2. For development, use the [Todo CLI sign-in steps](../todo-cli/README.md#account-setup-human-login-agent-does-the-rest).
    From **this example's folder**, run `croche projects create --name "Web chat" --no-link --json`
