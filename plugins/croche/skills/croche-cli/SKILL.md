@@ -7,7 +7,7 @@ description: Set up and run the Croche CLI, sign in through Studio, manage proje
 
 # Croche CLI
 
-Use the installed command's `--help`. Install the matching 0.8 CLI with permission.
+Use the installed command's `--help`. Install the latest stable CLI with permission.
 Check `croche --version` and `npm ls @h1r-ai/croche` where applicable. Resolve the
 actual PATH binary or run the workspace binary explicitly. If `--version` is
 refused, identify the selected executable and check its package manager metadata.
@@ -77,8 +77,8 @@ croche projects link --project PROJECT_ID --json
 ```
 
 Read the destination from `data.dotenv_file` and the public project key from
-`data.project.public_key`. The ignored file contains the project ID and its
-development value. Use the platform guide for Debug-only build wiring and
+`data.project.public_key`. The ignored file contains the project ID, the public
+project key as `CROCHE_PROJECT_KEY` and the development value. Use the platform guide for Debug-only build wiring and
 `--dotenv-file` for a custom destination. The value follows this device's CLI
 login and shares its 1,000-credit cap with other values from that login.
 

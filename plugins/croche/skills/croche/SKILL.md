@@ -33,7 +33,8 @@ codex plugin add croche@croche
 
 ## Scope the app and sign in
 
-Use the matching **0.8** release on the app's actual platform. Check the installed SDK AND CLI versions.
+These guides and their examples are for the latest stable release. Check the installed SDK AND CLI versions.
+If the app has an older SDK, offer the update before you use an example.
 Use `croche --version` and `npm ls @h1r-ai/croche` where applicable. See the croche-platforms
 skill for React Native, Swift, Kotlin, Workers and custom hosts.
 
@@ -64,8 +65,8 @@ npm install --global @h1r-ai/croche-cli@latest
 croche auth status --json
 ```
 
-Capture authentication JSON privately and keep only the status, required scope and the
-Studio URL reported by the CLI (`studio_url` or `error.details.studio_url`). Never guess a host.
+Capture authentication JSON privately. Keep only `data.status.authenticated`, `data.status.studio_url` and
+`data.status.scopes` (an account key has none), or `error.details.studio_url` if the command fails. Never guess a host.
 Do not run `croche login` with a user secret. Follow the [first-reply sign-in steps](references/start.md#2-sign-in-when-needed): the agent runs the CLI, and the person opens the displayed approval link. If the person chooses an account key in their own terminal, they type it at the hidden prompt.
 
 ### Empty repo
@@ -87,8 +88,9 @@ croche projects link --project PROJECT_ID --json
 ```
 
 Use `create` for a new project or `link` to reuse an existing one. The CLI saves
-the local development settings as part of setup. Put the project's public key
-from `data.project.public_key` in app config. For native apps, follow the platform
+the local development settings as part of setup, including the project's public key
+as `CROCHE_PROJECT_KEY`. A Node app reads it from there. For native apps, put
+`data.project.public_key` in app config and follow the platform
 guide for the Debug-only destination and build wiring. If the CLI login lacks the
 `development_keys` scope, ask the user to create a development key in Studio and
 save it directly to the app’s private file.

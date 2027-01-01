@@ -18,8 +18,8 @@ Tell the user where to act, then retry once only after the cause changes and ret
 
 | Error / symptom | What to check or do | What to tell the user |
 | --- | --- | --- |
-| `invite_required` | Account activation is incomplete. | “Sign in to Studio and redeem your invite privately. Do not send me the code.” |
-| CLI `missing_credentials`, `session_expired`, `session_project_mismatch` | Read `croche auth status --json` privately. | Use `croche login` to approve account access in Studio. Use `croche login --device` from a remote terminal. For app commands, verify the project separately after signing in. |
+| `invite_required` | Account activation is incomplete. | “If the message says public sign-up is at capacity, try Studio again later. If you have an invite, redeem it privately in Studio.” |
+| CLI `missing_credentials`, `session_expired`, `session_project_mismatch` | Read `croche auth status --json` privately. Sign the CLI in again as the Croche skill describes. For app commands, verify the project separately after signing in. | Open the approval link and approve account access in Studio. |
 | `model_not_offered`, `model_unavailable` | Check that defaults, overrides and fallbacks are listed and enabled for this project. | Choose a listed allowed model. |
 | `service_tier_unsupported` | The model cannot run at the configured tier. No model call ran. | Use a model that supports the tier or omit `serviceTier` for standard. |
 | `iteration_limit` | Check the call budget. With `maxIterations: N`, the final call is tool-free and there are at most N−1 tool rounds. | Verify completed tool effects before retry. Adjust the workflow or its approved call budget. |

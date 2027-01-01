@@ -59,7 +59,6 @@ A listed model still needs project access and support for the selected input and
 - `google/gemini-4-hydrogen` — reads images
 - `openai/gpt-6.2-astra` — reads images
 - `deepseek/deepseek-v4.1-flash-1214` — reads images
-- `qwen/qwen4-35b-a3b` — reads images
 
 ## Image models and reference images
 

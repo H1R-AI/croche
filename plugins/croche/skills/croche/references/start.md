@@ -10,7 +10,7 @@ https://github.com/H1R-AI/croche make a chat app with this
 
 ## For the agent
 
-Build the app the person asked for. Use their existing app when there is one. In an empty folder, a chat app means a small Node backend and a browser page with a text field, Send and a reply. Use this page to build and verify that first reply before opening other references or adding features. Run the commands yourself, whether the person is using a coding agent on the web or in a terminal. Ask for human action only when you reach a step that requires it. Use the person’s language in your messages and in the app. Ask for one action in one short sentence, with the actual link or setting they need. Wait for it, then continue.
+Build the app the person asked for. Use their existing app when there is one. In an empty folder, a chat app means a small Node backend and a browser page with a text field, Send and a reply. Use this page to build and verify that first reply before adding features or opening other references, except for the network check in step 1. Run the commands yourself, whether the person is using a coding agent on the web or in a terminal. Ask for human action only when you reach a step that requires it. Use the person’s language in your messages and in the app. Ask for one action in one short sentence, with the actual link or setting they need. Wait for it, then continue.
 
 ### 1. Prepare the workspace
 
@@ -59,18 +59,20 @@ When there is no keychain, the CLI stores the login in a private file. Keep that
 
 ### 3. Set up the project and build
 
-Run `npx --no-install croche projects create --name "My chat app" --json` for a new app, or `npx --no-install croche projects link --project PROJECT_ID --json` for the existing project. Capture the JSON privately. Use `data.project.public_key` in your server config and load the file at `data.dotenv_file` with Node's `--env-file`. The file contains `CROCHE_DEVELOPMENT_KEY`; keep it and `.croche/` out of Git and browser bundles. If sign-in lacks development-key access, ask the person to enable it only when that blocks setup.
+Run `npx --no-install croche projects create --name "My chat app" --json` for a new app, or `npx --no-install croche projects link --project PROJECT_ID --json` for the existing project. Capture the JSON privately. Load the file at `data.dotenv_file` with Node's `--env-file`. It sets `CROCHE_PROJECT_KEY` and `CROCHE_DEVELOPMENT_KEY`. If the first is missing, add it from `data.project.public_key` or `croche_setup`. Keep the file and `.croche/` out of Git and browser bundles. If sign-in lacks development-key access, ask the person to enable it only when that blocks setup.
 
-Put this in the Node backend. Replace the public key placeholder with the value from setup. Set the app language to the person’s language, for example `ko` or `en`. Open once per user; close it when the server shuts down. Use a fixed local user only for the private preview. In `instructions`, state only what this app can do.
+Put this in the Node backend. Set the app language to the person’s language, for example `ko` or `en`. Open once per user; close it when the server shuts down. Use a fixed local user only for the private preview. In `instructions`, state only what this app can do.
 
 ```js
 import { randomUUID } from 'node:crypto';
 import { Croche } from '@h1r-ai/croche';
 
+const { CROCHE_PROJECT_KEY: projectKey, CROCHE_DEVELOPMENT_KEY: developmentKey } = process.env;
+if (!projectKey || !developmentKey) throw new Error('Load the private CLI-created env file.');
 const language = 'ko'; // Set this to the person’s language.
 const croche = await Croche.open({
-  projectKey: '<public project key>',
-  developmentKey: process.env.CROCHE_DEVELOPMENT_KEY,
+  projectKey,
+  developmentKey,
   user: 'local-demo-user',
   bundledConfig: {
     schema: 7,
@@ -88,9 +90,7 @@ async function reply(text) {
     id: randomUUID(),
     input: [{ type: 'text', text }],
   });
-  // Text shown beside a memory save can be the whole answer. It is linked to no request.
-  const answer = result.messages.findLast(m => m.inReplyTo.includes(result.id))
-    ?? result.messages.findLast(m => m.status === 'completed' && !m.inReplyTo.length);
+  const answer = result.messages.find(m => m.id === result.answeredBy);
   if (result.status !== 'answered' || result.gap || !answer?.text?.trim()) {
     throw new Error(result.error?.message ?? `No complete reply (${result.status}).`);
   }

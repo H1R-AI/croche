@@ -1,5 +1,47 @@
 # Release notes
 
+## 0.8.5
+
+### Before you upgrade
+
+- **Provider refusals.** Decisions and paid image tools can now return `provider_credit_unavailable` or `provider_rate_limited` where they previously returned `gateway_key_exhausted`. Handle both in your error checks. Streaming replies can return `provider_rejected` or `provider_rate_limited` after streaming starts. Web tools also use `provider_rate_limited` for a temporary provider pause.
+- **Unsupported SDK protocol.** `unsupported_protocol` now has category `setup`. Ask the developer to update the SDK.
+- **Project provider preferences.** Project provider preferences have had no effect since 0.8.0. Scripts that send `runtime_policy.routing` still work and get a warning. Scripts that read it back find no saved value. This change takes effect when Cloud is updated, including for apps that stay on an earlier 0.8 SDK.
+- **Model choices in config releases.** Cloud checks model kinds only when you release or roll back a config and names the setting to fix. A wrong-kind fallback stops chat even when the main model is right.
+- **Updating npm dependencies.** Apps using `^0.8.3` pick up 0.8.5 automatically when npm next resolves that range, including the error changes above. Existing lockfiles keep their pinned version until updated. If you installed `0.9.0-rc.1`, select `0.8.5` explicitly and update your Croche package pins together.
+
+### SDK and CLI
+
+- **Find the message that answered.** On Node, Workers, Swift, Kotlin and React Native, `request()` returns `answeredBy` when the answering message is present in `messages`. Use that ID to find the reply, including text shown beside a tool call. Retrying a request whose answer arrived in a later turn can now return that message.
+- **Project setup.** When automatic setup runs, `croche projects create` and `croche projects link` write `CROCHE_PROJECT_KEY` to the app’s environment file. Read the key from that file. If the file already has a project or a development key, setup stops. Use `--force` to replace them.
+- **Keep a photo from chat.** Set `ImageInput.attach: true` to keep the photo. Its attachment ID is available in the send receipt and the input event. Kept photos survive clearing History. Release them when you no longer need them. A conversation can hold about 50 photos, subject to the space shared with generated images and the app-hold limit, which defaults to 64 MiB per instance.
+- **Smaller Android downloads.** The Kotlin AAR and React Native package ship smaller native libraries. Include the library’s build ID when reporting a native crash.
+- **Swift documentation.** The SDK now documents the fields and results used by passive agents.
+- **Daily allowance refusals.** The SDK shows the credits remaining across the user’s agents and suggests a limit for the request.
+- **Connection and key errors.** With a development or server key, a connection error names the host that did not answer. The `network_error` code stays the same. If a development key expired, was revoked or ended at sign-out, sign in again or set a new development key in Studio.
+
+### Replies, images and usage
+
+- **Interrupted conversations.** If a reply breaks off, the conversation keeps your question. The next message can also use any tool work that finished. After a crash, unfinished reply text is lost. The extra context can use more input tokens. Retrying the last interrupted request with the same ID and input returns `status: 'failed'` with error code `interrupted`. Use a new ID if you want to send the question again.
+- **Upgrading after a crash.** You can read completed conversations and send a new message after upgrading from an earlier SDK. The new recovery behavior applies to requests interrupted while running 0.8.5.
+- **Failed requests.** Repeated failures before an answer no longer keep growing the local conversation store. The next use of an agent clears its old stuck requests. A message refused for its content is not sent to the model again, even when the refusal comes after part of the reply was shown. A message refused for its format is left out only if no reply text was shown. History still lists both as failed. Decisions and web tools reject partial results that carry an error. For a context limit reported inside a reply, chat can summarize and retry once. If the retry still exceeds the limit, the request ends with `context_limit`.
+- **Images.** When `runTool()` image generation times out, it returns `lost` without an image or a credit charge. Retrying with the same ID and arguments returns the timeout result while it is still the last call for that instance. Use a new ID for another attempt. If a custom store cannot fit another generated image, Croche refuses that image before the paid call. This applies to custom stores that enforce the 60 KiB row limit. Built-in stores were unaffected. Clear History or release kept photos to make room.
+- **Costs after a crash.** A completed model call whose cost was already known keeps its cost after a crash. Croche records it once.
+- **Charges verified later.** A previously uncharged call can be charged once if later verification shows it was billable. Confirmed failures remain free.
+- **Summary usage.** When a background summary has an empty `causedBy` list, include its cost in the conversation or user total.
+- **DeepSeek V4.1 Flash.** Structured replies were more reliable with the new preferred route in our tests. Credit rates stay the same. A reply can cost more if fewer input tokens are read from the cache.
+
+### Studio
+
+- **Archived projects.** Restore an archived project from its settings to use it again.
+- **Credits.** On a phone, long project names wrap so you can read the usage column. Purchase instructions appear when you can buy credits.
+- **Virtual-user scenarios.** Click more than one scenario to queue them. If an AI request running elsewhere prevents a new one from starting, Studio asks you to try again in a moment.
+- **Unverified installs.** The monthly spending limit now uses the same credits Studio shows.
+
+### Separate support date
+
+- **0.7 support ends on 6 January 2027.** Upgrade apps using 0.7 to the latest 0.8 release.
+
 ## 0.8.3
 
 - **Memory search.** When more notes match than fit in one search result, the best-matching notes are kept. Previously, a long summary could hide a saved note that matched the search better.
