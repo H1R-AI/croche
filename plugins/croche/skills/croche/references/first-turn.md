@@ -11,14 +11,13 @@ Use the SDK version that matches the CLI:
 npm install @h1r-ai/croche@latest
 ```
 
-Use the SDK and CLI release matching the 0.8 API.
-
 After signing in, run `croche projects create --name "My app" --json` for a new
 project or `croche projects link --project PROJECT_ID --json` for an existing one.
 With the `development_keys` scope, either command writes the private `.env` used
-below. Otherwise, ask the user to create a development key in Studio and save it
-directly to that file.
-Insert the **public** project key into the placeholder below; do not open or print `.env`.
+below, with `CROCHE_PROJECT_KEY` and `CROCHE_DEVELOPMENT_KEY`. Otherwise, ask the user to create
+a development key in Studio and save it directly to that file. If the file has no
+`CROCHE_PROJECT_KEY`, append it with the **public** key from `data.project.public_key`; do not
+open or print `.env`.
 Do not use the account `CROCHE_ACCOUNT_KEY` as an SDK option. Node requires a `developmentKey` or
 `serverKey` at open; without one, open fails with `invalid_configuration`. Node stores State and
 blobs under `./.croche/` by default: ignore it as private app data and verify `.env` is ignored;
@@ -30,10 +29,11 @@ Save as `first-turn.mjs`:
 import { randomUUID } from 'node:crypto';
 import { Croche } from '@h1r-ai/croche';
 
-if (!process.env.CROCHE_DEVELOPMENT_KEY) throw new Error('Load the private CLI-created env file.');
+const { CROCHE_PROJECT_KEY: projectKey, CROCHE_DEVELOPMENT_KEY: developmentKey } = process.env;
+if (!projectKey || !developmentKey) throw new Error('Load the private CLI-created env file.');
 const croche = await Croche.open({
-  projectKey: '<public project key returned by CLI>',
-  developmentKey: process.env.CROCHE_DEVELOPMENT_KEY,
+  projectKey,
+  developmentKey,
   user: 'local-demo-user', // replace with your authenticated app user's stable ID
   bundledConfig: {
     schema: 7,
@@ -44,9 +44,7 @@ const croche = await Croche.open({
 try {
   const agent = await croche.agent('helper');
   const result = await agent.request({ id: randomUUID(), input: [{ type: 'text', text: 'Hello! What can you do?' }] });
-  // Text shown beside a memory save can be the whole answer. It is linked to no request.
-  const answer = result.messages.findLast(m => m.inReplyTo.includes(result.id))
-    ?? result.messages.findLast(m => m.status === 'completed' && !m.inReplyTo.length);
+  const answer = result.messages.find(m => m.id === result.answeredBy);
   if (result.status !== 'answered' || result.gap || !answer?.text?.trim()) {
     const error = result.error;
     console.error('First turn did not complete:', result.status,
@@ -60,8 +58,8 @@ try {
 }
 ```
 
-**Node does not load `.env` automatically.** Plain `node first-turn.mjs` leaves `developmentKey`
-unset unless the process already has that variable. A successful CLI login does not populate it.
+**Node does not load `.env` automatically.** Plain `node first-turn.mjs` leaves both keys
+unset unless the process already has those variables. A successful CLI login does not set them.
 Check syntax first, then use the real env-file loader for one authorized live turn:
 
 ```sh

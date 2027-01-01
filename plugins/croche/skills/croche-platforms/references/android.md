@@ -2,7 +2,7 @@
 
 # Android · Kotlin project API
 
-Use this guide for the native **0.8** App API: `Croche.open` → `agent()` → `request()`.
+Use this guide for the native App API: `Croche.open` → `agent()` → `request()`.
 Verify Gradle integration,
 emulator first turn and release credential exclusion; package publication is not proof of those checks.
 
@@ -21,9 +21,9 @@ dependencyResolutionManagement {
 }
 ```
 
-Pin an exact published 0.8 release for `crocheVersion` in the app's Gradle properties. Use a
-version listed in https://maven.croche.ai/ai/croche/croche-android/maven-metadata.xml.
-If no 0.8 release is available or it does not resolve, report that blocker instead of installing an older release.
+Pin the latest stable release for `crocheVersion` in the app's Gradle properties. Take the newest version
+without a suffix such as `-rc.1` from https://maven.croche.ai/ai/croche/croche-android/maven-metadata.xml.
+If it does not resolve, report that blocker instead of installing an older release.
 In `app/build.gradle.kts`:
 
 ```kotlin
@@ -38,10 +38,10 @@ bare AAR without its dependencies. No app-side Rust/NDK build is required. Windo
 
 ## One human step; the agent sets up the project
 
-The coding agent installs the CLI with permission. The human runs **`croche login`**
-privately and approves account access in the Studio named by the CLI. Never ask
-for a key in chat or run login for them. Reuse a
-confirmed login. After the human says done, re-check authentication and the private key file,
+The coding agent installs the CLI with permission and signs it in as the Croche skill
+describes: the agent runs the CLI, and the person opens the approval link. Only the person
+types an account key, at the hidden prompt. Never ask for a key in chat. Reuse a
+confirmed login. After sign-in, re-check authentication and the private key file,
 then continue setup and the first authorized live turn in the same turn. Capture CLI JSON
 privately; emit only success/IDs/file paths, never raw output, prefixes or any part of a key.
 For key checks, presence/length only. The agent creates/reuses the project and obtains its **public** project key:

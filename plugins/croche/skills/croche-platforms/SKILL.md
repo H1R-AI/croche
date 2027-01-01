@@ -23,7 +23,7 @@ use the usage and limits shown in Studio, not a separate model-service setup.
 Install the latest published packages, preserving the app's package manager and lockfile: web and
 Node `@h1r-ai/croche@latest` and `@h1r-ai/croche-cli@latest`; React Native
 `@h1r-ai/croche-react-native@latest` with the `@h1r-ai/croche` version it requires; Android and iOS
-the published release matching the 0.8 API.
+the latest stable release, pinned to its exact version.
 
 Node.js 22.13+ on macOS/Linux; Windows verification pending. PowerShell syntax does not establish
 Windows support. Verify the installed version and platform behavior.
@@ -45,7 +45,7 @@ Use `croche-config` for the complete selection rules.
 
 ## Native gate
 
-Use the matching native **0.8** artifacts. Installation and
+Use the latest stable native release. Installation and
 `Croche.open` first-turn examples are in [ios.md](references/ios.md) and
 [android.md](references/android.md). Publication is not proof of platform behavior.
 Verify a simulator/emulator first turn and release credential exclusion in the target app.

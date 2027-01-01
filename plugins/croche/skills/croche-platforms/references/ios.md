@@ -2,14 +2,14 @@
 
 # iOS · Swift project API
 
-Use this guide for the native **0.8** App API: `Croche.open` → `agent()` → `request()`.
+Use this guide for the native App API: `Croche.open` → `agent()` → `request()`.
 Verify Xcode integration,
 simulator first turn and release credential exclusion; package publication is not proof of those checks.
 
 ## Install the Swift package
 
-Requires iOS 15+ and a Swift 6-capable Xcode. Pin an exact published 0.8 release of
-`https://github.com/H1R-AI/croche-swift` in Xcode, add its **CrocheRuntime** product to the
+Requires iOS 15+ and a Swift 6-capable Xcode. Pin the latest stable release of
+`https://github.com/H1R-AI/croche-swift` as an exact version in Xcode, add its **CrocheRuntime** product to the
 app target, and import `CrocheRuntime`. A Swift package can also use a downloaded
 copy of that package by path, for example:
 
@@ -26,10 +26,10 @@ Preserve the app's existing dependencies.
 
 ## One human step; the agent sets up the project
 
-The coding agent installs the CLI with permission. The human runs **`croche login`**
-privately and approves account access in the Studio named by the CLI. Never ask
-for a key in chat or run login for them. Reuse a
-confirmed login. After the human says done, re-check authentication and the private key file,
+The coding agent installs the CLI with permission and signs it in as the Croche skill
+describes: the agent runs the CLI, and the person opens the approval link. Only the person
+types an account key, at the hidden prompt. Never ask for a key in chat. Reuse a
+confirmed login. After sign-in, re-check authentication and the private key file,
 then continue setup and the first authorized live turn in the same turn. Capture CLI JSON
 privately; emit only success/IDs/file paths, never raw output, prefixes or any part of a key.
 For key checks, presence/length only. The agent creates/reuses the project and obtains its **public** project key:
